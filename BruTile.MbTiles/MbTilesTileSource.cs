@@ -11,7 +11,6 @@ using System.Linq;
 using System.Threading.Tasks;
 using BruTile.Predefined;
 using SQLite;
-using SQLitePCL;
 
 namespace BruTile.MbTiles;
 
