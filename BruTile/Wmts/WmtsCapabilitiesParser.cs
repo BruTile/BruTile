@@ -102,6 +102,8 @@ public class WmtsCapabilitiesParser
                         var tileSchema = tileSchemas.First(s => Equals(s.Name, tileMatrixSet));
                         var schema = tileSchema.CreateSpecific(title, identifier, @abstract, tileMatrixSet, styleName, format);
                         var wmtsRequest = CreateUrlBuilder(capabilities, layer, tileMatrixLink, format, tileSchema, styleName);
+                        if (wmtsRequest == null)
+                            continue; // No url to fetch tiles from.
                         var tileSource = new HttpTileSource(schema, wmtsRequest, name: title, configureHttpRequestMessage: configureHttpRequestMessage);
 
                         tileSources.Add(tileSource);
@@ -112,27 +114,48 @@ public class WmtsCapabilitiesParser
         return tileSources;
     }
 
-    private static WmtsUrlBuilder CreateUrlBuilder(Capabilities capabilities, LayerType? layer, TileMatrixSetLink? tileMatrixLink, string? format, WmtsTileSchema tileSchema, string styleName)
+    private static WmtsUrlBuilder? CreateUrlBuilder(Capabilities capabilities, LayerType? layer, TileMatrixSetLink? tileMatrixLink, string? format, WmtsTileSchema tileSchema, string styleName)
     {
-        if (layer.ResourceURL == null)
-        {
-            var resourceUrls = CreateResourceUrlsFromOperations(
-                capabilities.OperationsMetadata.Operation,
+        // A ResourceURL can also be for other resources than tiles, like FeatureInfo or TileJSON.
+        // Only the tile templates should be used to fetch tiles.
+        var tileResourceUrls = GetTileResourceUrls(layer.ResourceURL, format);
+
+        var resourceUrls = tileResourceUrls.Count > 0
+            ? CreateResourceUrlsFromResourceUrlNode(
+                tileResourceUrls,
+                styleName,
+                tileMatrixLink.TileMatrixSet)
+            : CreateResourceUrlsFromOperations(
+                capabilities.OperationsMetadata?.Operation ?? [],
                 format,
                 capabilities.ServiceIdentification.ServiceTypeVersion.First(),
                 layer.Identifier.Value,
                 styleName,
-                tileMatrixLink.TileMatrixSet);
+                tileMatrixLink.TileMatrixSet).ToList();
 
-            return new WmtsUrlBuilder(resourceUrls, tileSchema.LevelToIdentifier);
-        }
+        if (resourceUrls.Count == 0)
+            return null;
 
-        var resourceUrlsFromNode = CreateResourceUrlsFromResourceUrlNode(
-            layer.ResourceURL,
-            styleName,
-            tileMatrixLink.TileMatrixSet);
+        return new WmtsUrlBuilder(resourceUrls, tileSchema.LevelToIdentifier);
+    }
 
-        return new WmtsUrlBuilder(resourceUrlsFromNode, tileSchema.LevelToIdentifier);
+    private static List<URLTemplateType> GetTileResourceUrls(IEnumerable<URLTemplateType>? resourceUrls, string? format)
+    {
+        if (resourceUrls == null)
+            return [];
+
+        // resourceType is required by the spec, but treat a missing one as tile to be lenient to servers that omit it.
+        var tileResourceUrls = resourceUrls
+            .Where(r => string.IsNullOrEmpty(r.resourceType) || string.Equals(r.resourceType, "tile", StringComparison.OrdinalIgnoreCase))
+            .ToList();
+
+        // A layer can have templates for several formats. Use only those of the requested format,
+        // but fall back to all tile templates if none of them matches (servers are not always consistent).
+        var tileResourceUrlsOfFormat = tileResourceUrls
+            .Where(r => string.Equals(r.format, format, StringComparison.OrdinalIgnoreCase))
+            .ToList();
+
+        return tileResourceUrlsOfFormat.Count > 0 ? tileResourceUrlsOfFormat : tileResourceUrls;
     }
 
     private static IEnumerable<ResourceUrl> CreateResourceUrlsFromOperations(IEnumerable<Operation> operations,
@@ -182,8 +205,10 @@ public class WmtsCapabilitiesParser
     {
         if (!baseUrl.EndsWith('/'))
             baseUrl += "/";
+        // The format is a mime type like image/png. The extension is the part after the slash.
+        var extension = format.Substring(format.LastIndexOf('/') + 1);
         return new StringBuilder(baseUrl).Append(style).Append('/').Append(tileMatrixSet)
-            .Append("/{TileMatrix}/{TileRow}/{TileCol}").Append('.').Append(format).ToString();
+            .Append("/{TileMatrix}/{TileRow}/{TileCol}").Append('.').Append(extension).ToString();
     }
 
     private static string CreateKvpFormatter(string baseUrl, string format, string version, string layer, string style, string tileMatrixSet)

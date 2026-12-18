@@ -319,4 +319,55 @@ public class WmtsTests
         IEnumerable<HttpTileSource> tileSources = null;
         Assert.DoesNotThrow(() => tileSources = WmtsCapabilitiesParser.Parse(stream));
     }
+
+    [TestCase("image/png", ".png")]
+    [TestCase("image/jpeg", ".jpeg")]
+    public void GetUrlShouldOnlyUseTileTemplatesOfTheRequestedFormat(string format, string expectedExtension)
+    {
+        // Arrange
+        using var stream = File.OpenRead(Path.Combine(Paths.AssemblyDirectory, "Resources", "Wmts", "capabilities_with_featureinfo.xml"));
+        var tileSources = WmtsCapabilitiesParser.Parse(stream);
+        var tileSource = tileSources.Single(s => ((WmtsTileSchema)s.Schema).Format == format);
+        var tileInfo = new TileInfo { Index = new TileIndex(1, 2, 0) };
+
+        // Act
+        // Call several times because the url builder cycles through its templates.
+        var urls = Enumerable.Range(0, 10).Select(_ => tileSource.GetUrl(tileInfo).ToString()).ToList();
+
+        // Assert
+        Assert.IsTrue(urls.All(u => u == $"https://example.com/wmts/layer1/default/default028mm/0/1/2{expectedExtension}"),
+            string.Join(Environment.NewLine, urls));
+    }
+
+    [Test]
+    public void GetUrlShouldTreatResourceUrlWithoutResourceTypeAsTile()
+    {
+        // Arrange
+        var xml = File.ReadAllText(Path.Combine(Paths.AssemblyDirectory, "Resources", "Wmts", "capabilities_with_featureinfo.xml"))
+            .Replace(" resourceType=\"tile\"", string.Empty);
+        using var stream = new MemoryStream(System.Text.Encoding.UTF8.GetBytes(xml));
+        var tileSource = WmtsCapabilitiesParser.Parse(stream).Single(s => ((WmtsTileSchema)s.Schema).Format == "image/png");
+        var tileInfo = new TileInfo { Index = new TileIndex(1, 2, 0) };
+
+        // Act
+        var url = tileSource.GetUrl(tileInfo).ToString();
+
+        // Assert
+        Assert.AreEqual("https://example.com/wmts/layer1/default/default028mm/0/1/2.png", url);
+    }
+
+    [Test]
+    public void GetUrlShouldFallBackToGetTileOperationWhenThereAreNoTileTemplates()
+    {
+        // Arrange
+        using var stream = File.OpenRead(Path.Combine(Paths.AssemblyDirectory, "Resources", "Wmts", "capabilities_with_tilejson.xml"));
+        var tileSource = WmtsCapabilitiesParser.Parse(stream).Single();
+        var tileInfo = new TileInfo { Index = new TileIndex(1, 2, 0) };
+
+        // Act
+        var url = tileSource.GetUrl(tileInfo).ToString();
+
+        // Assert
+        Assert.AreEqual("https://api.nasa.gov/mars-wmts/catalog/Mars_Viking_MDIM21_ClrMosaic_global_232m/1.0.0/default/default028mm/0/2/1.jpg", url);
+    }
 }
