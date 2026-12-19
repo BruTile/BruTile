@@ -1,0 +1,40 @@
+# Categories of the release notes that GitHub generates, also for the Release workflow.
+# Each pull request gets exactly one "PR type:" label; Scripts/CheckRelease.ps1 checks that.
+
+changelog:
+  categories:
+    - title: "🐛 Fixes"
+      labels:
+        - "PR type: 🐛 Fix"
+    - title: "🚀 Features"
+      labels:
+        - "PR type: 🚀 Feature"
+    - title: "♻️ Refactor"
+      labels:
+        - "PR type: ♻️ Refactor"
+    - title: "📦 Updates"
+      labels:
+        - "PR type: 📦 Update"
+    - title: "⚡Performance"
+      labels:
+        - "PR type:⚡Performance"
+    - title: "🛠️ Chore"
+      labels:
+        - "PR type: 🛠️ Chore"
+    - title: "⚙️ Infrastructure"
+      labels:
+        - "PR type: ⚙️ Infrastructure"
+    - title: "🧪 Samples"
+      labels:
+        - "PR type: 🧪 Sample"
+    - title: "✅ Tests"
+      labels:
+        - "PR type: ✅ Tests"
+    - title: "📝 Documentation"
+      labels:
+        - "PR type: 📝 Documentation"
+    # Optional: catch-all for PRs/issues without recognized type labels
+    - title: "💩 Other Changes"
+      labels:
+        - "*"
+# For more options, see: https://docs.github.com/en/repositories/releasing-projects-on-github/automatically-generated-release-notes#configuration
