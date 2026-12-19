@@ -8,7 +8,7 @@
 
     The markdown report goes to the output. The script exits with 1 when something has to be fixed first.
 .EXAMPLE
-    ./Scripts/CheckRelease.ps1 -Version 6.1.0-beta.1 -Commit origin/master
+    ./Scripts/CheckRelease.ps1 -Version 6.1.0-beta.1 -Commit origin/main
 #>
 param(
     [Parameter(Mandatory)][string]$Version,
