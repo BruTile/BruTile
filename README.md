@@ -87,7 +87,7 @@ var tileSource3 = KnownTileSources.Create(KnownTileSource.BingHybrid);
 var tileSource4 = KnownTileSources.Create(KnownTileSource.StamenTonerLite);
 var tileSource5 = KnownTileSources.Create(KnownTileSource.EsriWorldShadedRelief);
 ```
-The predefined tile sources are defined in a single file. Take a look at that file [here](https://github.com/BruTile/BruTile/blob/master/BruTile/Predefined/KnownTileSources.cs) to learn how you could create any tile source.
+The predefined tile sources are defined in a single file. Take a look at that file [here](https://github.com/BruTile/BruTile/blob/main/BruTile/Predefined/KnownTileSources.cs) to learn how you could create any tile source.
 
 
 ### 6) Use MBTiles, the sqlite format for tile data, to work with tiles stored on your device.
@@ -123,4 +123,4 @@ The above code can also be found in the BruTile sample called BruTile.GettingSta
 * [DotSpatial](https://github.com/DotSpatial/DotSpatial) a GIS library that is used in [HydroDesktop](https://github.com/CUAHSI/HydroDesktop)
 
 ### License
-[Apache 2.0](https://raw.githubusercontent.com/BruTile/BruTile/master/LICENSE.md)
+[Apache 2.0](https://raw.githubusercontent.com/BruTile/BruTile/main/license.txt)

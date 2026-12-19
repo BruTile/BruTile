@@ -6,7 +6,7 @@ This page describes the release procedure for BruTile maintainers. One workflow 
 
 Go to [Actions → Release](https://github.com/BruTile/BruTile/actions/workflows/release.yml) and click **Run workflow**.
 
-- **Use workflow from**: the branch to release, `master` for a regular release or a patch branch for a patch release. Do not pick a tag: the workflow creates the tag itself.
+- **Use workflow from**: the branch to release, `main` for a regular release or a patch branch for a patch release. Do not pick a tag: the workflow creates the tag itself.
 - **Version**: for example `6.1.0` or `6.1.0-beta.1`, without a leading `v`.
 - **Publish**: check this to release. Leave it unchecked to only check and build, for example to review the labels in advance. No tag or release is created then.
 
@@ -42,7 +42,7 @@ If one of these steps fails, choose **Re-run failed jobs**. Steps that were alre
 
 For a patch release, create a branch off the tag you want to patch (e.g. `release/6.1`), cherry-pick or backport the fix, and start the workflow from that branch.
 
-GitHub runs the workflow as it is on the selected branch. A branch off a tag older than this workflow needs `.github/workflows/release.yml`, `.github/release.yml` and `Scripts/CheckRelease.ps1` from `master` first. Changes that reached the patch branch without a pull request do not appear in the release notes.
+GitHub runs the workflow as it is on the selected branch. A branch off a tag older than this workflow needs `.github/workflows/release.yml`, `.github/release.yml` and `Scripts/CheckRelease.ps1` from `main` first. Changes that reached the patch branch without a pull request do not appear in the release notes.
 
 ## Checking from the command line
 
@@ -50,7 +50,7 @@ The check also runs locally. It only reads:
 
 ```powershell
 git fetch --tags origin
-./Scripts/CheckRelease.ps1 -Version 6.1.0-beta.1 -Commit origin/master
+./Scripts/CheckRelease.ps1 -Version 6.1.0-beta.1 -Commit origin/main
 ```
 
 ## Settings this depends on
