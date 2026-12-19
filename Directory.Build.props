@@ -27,6 +27,8 @@
 		<SGenDelaySign>true</SGenDelaySign>-->
 	</PropertyGroup>
 
+	<!-- SourceLink, which lets debuggers step into our code, is built into the .NET 8+ SDK. Do not add the
+	     Microsoft.SourceLink.GitHub package: version 1.0.0 failed on the partial clone of the Release workflow. -->
 	<PropertyGroup Label="SourceLink Info">
 		<PublishRepositoryUrl>true</PublishRepositoryUrl>
 		<EmbedUntrackedSources>true</EmbedUntrackedSources>
@@ -35,8 +37,6 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<!-- SourceLink adds stuff to let debuggers step into our code. -->
-		<PackageReference Include="Microsoft.SourceLink.GitHub" Version="1.0.0" PrivateAssets="All" />
 		<Content Include="..\license.txt" Link="license.txt" Pack="true" PackagePath="" />
 		<None Include="..\Images\brutile.png" Pack="true" PackagePath="\"/>
 	</ItemGroup>
