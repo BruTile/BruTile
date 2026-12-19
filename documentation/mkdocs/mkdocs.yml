@@ -6,5 +6,6 @@ theme:
 nav:
   - 'index.md'
   - 'getting-started.md'
+  - 'releasing.md'
 repo_url: https://github.com/BruTile/BruTile/
 edit_uri: blob/master/documentation/mkdocs/docs
