@@ -28,8 +28,23 @@ public enum KnownTileSource
     BingAerial,
     BingHybrid,
     BingRoads,
+    /// <summary>
+    /// Does not work anymore. It points at a staging server of Bing Maps, which refuses all requests with HTTP
+    /// status 400. Use <see cref="BingAerial"/>.
+    /// </summary>
+    [Obsolete("The staging server of Bing Maps does not serve tiles anymore. Use KnownTileSource.BingAerial.")]
     BingAerialStaging,
+    /// <summary>
+    /// Does not work anymore. It points at a staging server of Bing Maps, which refuses all requests with HTTP
+    /// status 400. Use <see cref="BingHybrid"/>.
+    /// </summary>
+    [Obsolete("The staging server of Bing Maps does not serve tiles anymore. Use KnownTileSource.BingHybrid.")]
     BingHybridStaging,
+    /// <summary>
+    /// Does not work anymore. It points at a staging server of Bing Maps, which refuses all requests with HTTP
+    /// status 400. Use <see cref="BingRoads"/>.
+    /// </summary>
+    [Obsolete("The staging server of Bing Maps does not serve tiles anymore. Use KnownTileSource.BingRoads.")]
     BingRoadsStaging,
     /// <summary>
     /// The Stamen Toner style, which Stadia Maps serves since 2023. It needs an API key of Stadia Maps, passed
@@ -131,6 +146,7 @@ public static class KnownTileSources
                 ["0", "1", "2", "3", "4", "5", "6", "7"], apiKey: apiKey, name: source.ToString(),
                 persistentCache: persistentCache,
                 attribution: new Attribution("© Microsoft"), configureHttpRequestMessage: configureHttpRequestMessage),
+#pragma warning disable CS0618 // The staging sources are obsolete, but can still be created until they are removed
             KnownTileSource.BingAerialStaging => new HttpTileSource(new GlobalSphericalMercator(Math.Max(1, minZoomLevel), Math.Min(19, maxZoomLevel)),
                 "http://t{s}.staging.tiles.virtualearth.net/tiles/a{quadkey}.jpeg?g=517&token={k}",
                 ["0", "1", "2", "3", "4", "5", "6", "7"], apiKey: apiKey, name: source.ToString(),
@@ -146,6 +162,7 @@ public static class KnownTileSources
                 ["0", "1", "2", "3", "4", "5", "6", "7"], apiKey: apiKey, name: source.ToString(),
                 persistentCache: persistentCache,
                 configureHttpRequestMessage: configureHttpRequestMessage),
+#pragma warning restore CS0618
             KnownTileSource.StamenToner => new HttpTileSource(new GlobalSphericalMercator(Math.Max(0, minZoomLevel), Math.Min(19, maxZoomLevel)),
                 StadiaUrl("stamen_toner", "png", apiKey),
                 apiKey: apiKey, name: source.ToString(),
