@@ -7,6 +7,7 @@ nav:
   - 'index.md'
   - 'getting-started.md'
   - 'user-agent.md'
+  - 'predefined-tile-sources.md'
   - 'releasing.md'
 repo_url: https://github.com/BruTile/BruTile/
 edit_uri: blob/main/documentation/mkdocs/docs

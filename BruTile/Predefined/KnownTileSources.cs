@@ -13,7 +13,17 @@ namespace BruTile.Predefined;
 public enum KnownTileSource
 {
     OpenStreetMap,
+    /// <summary>
+    /// The OpenCycleMap style of Thunderforest. It needs an API key of Thunderforest, passed as the
+    /// <c>apiKey</c> argument of <see cref="KnownTileSources.Create"/>. Without a key the tiles have
+    /// 'API Key Required' printed on them.
+    /// </summary>
     OpenCycleMap,
+    /// <summary>
+    /// The Transport style of Thunderforest. It needs an API key of Thunderforest, passed as the
+    /// <c>apiKey</c> argument of <see cref="KnownTileSources.Create"/>. Without a key the tiles have
+    /// 'API Key Required' printed on them.
+    /// </summary>
     OpenCycleMapTransport,
     BingAerial,
     BingHybrid,
@@ -47,6 +57,8 @@ public static class KnownTileSources
     private static readonly string CurrentYear = DateTime.Today.Year.ToString();
     private static readonly Attribution BKGAttribution = new("© Bundesamt für Kartographie und Geodäsie (" + CurrentYear + ")",
                      "https://sg.geodatenzentrum.de/web_public/Datenquellen_TopPlus_Open.pdf");
+    private static readonly Attribution ThunderforestAttribution = new(
+        "Maps © Thunderforest, Data © OpenStreetMap contributors", "https://www.thunderforest.com");
     private static readonly Attribution HereAttribution = new("© HERE (" + CurrentYear + ")", "https://www.here.com");
     private static readonly Attribution StamenAttribution = new("© Stamen Design, under CC BY 3.0", "http://creativecommons.org/licenses/by/3.0");
 
@@ -54,7 +66,9 @@ public static class KnownTileSources
     /// Static factory method for known tile services
     /// </summary>
     /// <param name="source">The source</param>
-    /// <param name="apiKey">An (optional) API key</param>
+    /// <param name="apiKey">The API key of the tile service, for the sources that use one: OpenCycleMap,
+    /// OpenCycleMapTransport, the Bing sources and the Here sources. BruTile has no API keys of its own. You get
+    /// a key from the tile service, under its terms. The other sources ignore this argument.</param>
     /// <param name="persistentCache">A place to permanently store tiles (file of database)</param>
     /// <param name="configureHttpRequestMessage">Some http tile sources require specific headers, like a 'User-Agent' or 'Referer'. These can be added through this configuration method.</param>
     /// <param name="minZoomLevel">The minimum zoom level</param>
@@ -71,15 +85,15 @@ public static class KnownTileSources
                 name: source.ToString(), persistentCache: persistentCache,
                 attribution: OpenStreetMapAttribution, configureHttpRequestMessage: configureHttpRequestMessage),
             KnownTileSource.OpenCycleMap => new HttpTileSource(new GlobalSphericalMercator(Math.Max(0, minZoomLevel), Math.Min(17, maxZoomLevel)),
-                "http://{s}.tile.opencyclemap.org/cycle/{z}/{x}/{y}.png",
-                ["a", "b", "c"], name: source.ToString(),
+                ThunderforestUrl("cycle", apiKey),
+                apiKey: apiKey, name: source.ToString(),
                 persistentCache: persistentCache,
-                attribution: OpenStreetMapAttribution, configureHttpRequestMessage: configureHttpRequestMessage),
+                attribution: ThunderforestAttribution, configureHttpRequestMessage: configureHttpRequestMessage),
             KnownTileSource.OpenCycleMapTransport => new HttpTileSource(new GlobalSphericalMercator(Math.Max(0, minZoomLevel), Math.Min(20, maxZoomLevel)),
-                "http://{s}.tile2.opencyclemap.org/transport/{z}/{x}/{y}.png",
-                ["a", "b", "c"], name: source.ToString(),
+                ThunderforestUrl("transport", apiKey),
+                apiKey: apiKey, name: source.ToString(),
                 persistentCache: persistentCache,
-                attribution: OpenStreetMapAttribution, configureHttpRequestMessage: configureHttpRequestMessage),
+                attribution: ThunderforestAttribution, configureHttpRequestMessage: configureHttpRequestMessage),
             KnownTileSource.BingAerial => new HttpTileSource(new GlobalSphericalMercator(Math.Max(1, minZoomLevel), Math.Min(19, maxZoomLevel)),
                 "https://t{s}.tiles.virtualearth.net/tiles/a{quadkey}.jpeg?g=517&token={k}",
                 ["0", "1", "2", "3", "4", "5", "6", "7"], apiKey: apiKey, name: source.ToString(),
@@ -181,5 +195,13 @@ public static class KnownTileSources
                 attribution: HereAttribution, configureHttpRequestMessage: configureHttpRequestMessage),
             _ => throw new NotSupportedException("KnownTileSource not known"),
         };
+    }
+
+    // Without an API key Thunderforest still answers, with tiles that have 'API Key Required' printed on them.
+    // So the key is left out of the url when there is none, instead of sending an invalid one, which gives a 401.
+    private static string ThunderforestUrl(string style, string? apiKey)
+    {
+        var url = $"https://tile.thunderforest.com/{style}/{{z}}/{{x}}/{{y}}.png";
+        return string.IsNullOrEmpty(apiKey) ? url : url + "?apikey={k}";
     }
 }

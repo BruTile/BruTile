@@ -28,6 +28,34 @@ public class KnownTileSourcesTests
         Assert.AreSame(persistentCache, tileSource.PersistentCache);
     }
 
+    [TestCase(KnownTileSource.OpenCycleMap, "https://tile.thunderforest.com/cycle/7/3/5.png?apikey=my-key")]
+    [TestCase(KnownTileSource.OpenCycleMapTransport, "https://tile.thunderforest.com/transport/7/3/5.png?apikey=my-key")]
+    public void CreateShouldPutTheApiKeyInTheUrlOfThunderforestSources(KnownTileSource source, string expectedUrl)
+    {
+        // Arrange
+        var tileSource = KnownTileSources.Create(source, apiKey: "my-key");
+
+        // Act
+        var url = tileSource.GetUrl(new TileInfo { Index = new TileIndex(3, 5, 7) });
+
+        // Assert
+        Assert.AreEqual(expectedUrl, url.ToString());
+    }
+
+    [TestCase(KnownTileSource.OpenCycleMap, "https://tile.thunderforest.com/cycle/7/3/5.png")]
+    [TestCase(KnownTileSource.OpenCycleMapTransport, "https://tile.thunderforest.com/transport/7/3/5.png")]
+    public void CreateShouldLeaveTheApiKeyOutOfTheUrlOfThunderforestSourcesWhenThereIsNone(KnownTileSource source, string expectedUrl)
+    {
+        // Arrange
+        var tileSource = KnownTileSources.Create(source);
+
+        // Act
+        var url = tileSource.GetUrl(new TileInfo { Index = new TileIndex(3, 5, 7) });
+
+        // Assert
+        Assert.AreEqual(expectedUrl, url.ToString());
+    }
+
     private class TestPersistentCache : IPersistentCache<byte[]>
     {
         public void Add(TileIndex index, byte[] tile)
