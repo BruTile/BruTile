@@ -64,9 +64,7 @@ internal class Program
         // with single line statements like:
         var tileSource1 = KnownTileSources.Create(); // The default is OpenStreetMap
         var tileSource2 = KnownTileSources.Create(KnownTileSource.BingAerial);
-        var tileSource3 = KnownTileSources.Create(KnownTileSource.BingHybrid);
-        var tileSource4 = KnownTileSources.Create(KnownTileSource.StamenTonerLite);
-        var tileSource5 = KnownTileSources.Create(KnownTileSource.EsriWorldShadedRelief);
+        var tileSource3 = KnownTileSources.Create(KnownTileSource.BKGTopPlusColor);
         // --8<-- [end:known-tile-sources]
 
         // 5) Use MBTiles, the sqlite format for tile data, to work with tiles stored on your device.
