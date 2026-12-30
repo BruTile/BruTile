@@ -17,14 +17,14 @@ internal class Program
     {
         // Dear BruTile maintainer,
         // If the code in this file does not compile and needs changes you 
-        // also need to update the 'getting started' sample in the wiki.
+        // also need to update the 'getting started' page in documentation/mkdocs/docs and the README.
 
         // 1) Create a tile source
 
         // This is an example that creates the OpenStreetMap tile source:
         var tileSource = new HttpTileSource(new GlobalSphericalMercator(0, 18),
-            "http://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
-            ["a", "b", "c"], "OSM");
+            "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+            name: "OSM");
 
         // 2) Calculate which tiles you need
 
