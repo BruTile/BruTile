@@ -23,6 +23,7 @@ BruTile puts the key in the URL of each tile request, in the place where the ser
 | `OpenStreetMap` | No | |
 | `OpenCycleMap`, `OpenCycleMapTransport` | Yes. Without a key the tiles have "API Key Required" printed on them. | [Thunderforest](https://www.thunderforest.com/) |
 | `BingAerial`, `BingHybrid`, `BingRoads` | Yes, according to the terms of Bing Maps. | Microsoft |
+| `BingAerialStaging`, `BingHybridStaging`, `BingRoadsStaging` | Obsolete. The staging server of Bing Maps does not serve tiles anymore. Use the three Bing sources above. | |
 | `StamenToner`, `StamenTonerLite`, `StamenWatercolor`, `StamenTerrain` | Yes. Without a key the tile request fails with HTTP status 401. | [Stadia Maps](https://stadiamaps.com/), which serves the Stamen styles since 2023 |
 | `Esri...` | No | |
 | `BKGTopPlusColor`, `BKGTopPlusGrey` | No | |

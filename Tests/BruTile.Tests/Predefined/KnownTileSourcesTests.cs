@@ -13,9 +13,11 @@ public class KnownTileSourcesTests
     [TestCase(KnownTileSource.BingAerial)]
     [TestCase(KnownTileSource.BingHybrid)]
     [TestCase(KnownTileSource.BingRoads)]
+#pragma warning disable CS0618 // The staging sources are obsolete, but have to keep working like before
     [TestCase(KnownTileSource.BingAerialStaging)]
     [TestCase(KnownTileSource.BingHybridStaging)]
     [TestCase(KnownTileSource.BingRoadsStaging)]
+#pragma warning restore CS0618
     public void CreateShouldPreservePersistentCacheForBingSources(KnownTileSource source)
     {
         // Arrange
