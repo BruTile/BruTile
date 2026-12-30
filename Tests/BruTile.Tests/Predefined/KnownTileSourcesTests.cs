@@ -85,6 +85,35 @@ public class KnownTileSourcesTests
         Assert.AreEqual("https://tiles.stadiamaps.com/tiles/stamen_toner/7/3/5.png", url.ToString());
     }
 
+    [TestCase(KnownTileSource.HereNormal, "https://maps.hereapi.com/v3/base/mc/7/3/5/png8?style=explore.day&size=256&apiKey=my-key")]
+    [TestCase(KnownTileSource.HereSatellite, "https://maps.hereapi.com/v3/base/mc/7/3/5/jpeg?style=satellite.day&size=256&apiKey=my-key")]
+    [TestCase(KnownTileSource.HereHybrid, "https://maps.hereapi.com/v3/base/mc/7/3/5/jpeg?style=explore.satellite.day&size=256&apiKey=my-key")]
+    [TestCase(KnownTileSource.HereTerrain, "https://maps.hereapi.com/v3/base/mc/7/3/5/png8?style=topo.day&size=256&apiKey=my-key")]
+    public void CreateShouldPutTheApiKeyInTheUrlOfHereSources(KnownTileSource source, string expectedUrl)
+    {
+        // Arrange
+        var tileSource = KnownTileSources.Create(source, apiKey: "my-key");
+
+        // Act
+        var url = tileSource.GetUrl(new TileInfo { Index = new TileIndex(3, 5, 7) });
+
+        // Assert
+        Assert.AreEqual(expectedUrl, url.ToString());
+    }
+
+    [Test]
+    public void CreateShouldLeaveTheApiKeyOutOfTheUrlOfHereSourcesWhenThereIsNone()
+    {
+        // Arrange
+        var tileSource = KnownTileSources.Create(KnownTileSource.HereNormal);
+
+        // Act
+        var url = tileSource.GetUrl(new TileInfo { Index = new TileIndex(3, 5, 7) });
+
+        // Assert
+        Assert.AreEqual("https://maps.hereapi.com/v3/base/mc/7/3/5/png8?style=explore.day&size=256", url.ToString());
+    }
+
     [TestCase(KnownTileSource.OpenStreetMap, false)]
     [TestCase(KnownTileSource.OpenCycleMap, true)]
     [TestCase(KnownTileSource.OpenCycleMapTransport, true)]

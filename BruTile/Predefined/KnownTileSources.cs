@@ -64,9 +64,29 @@ public enum KnownTileSource
     EsriWorldDarkGrayBase,
     BKGTopPlusColor,
     BKGTopPlusGrey,
+    /// <summary>
+    /// The standard street map (style explore.day) of HERE, from its Raster Tile API v3. It needs an API key of HERE, passed as the <c>apiKey</c>
+    /// argument of <see cref="KnownTileSources.Create"/>. Without a key the tile request fails with HTTP
+    /// status 401.
+    /// </summary>
     HereNormal,
+    /// <summary>
+    /// The satellite imagery (style satellite.day) of HERE, from its Raster Tile API v3. It needs an API key of HERE, passed as the <c>apiKey</c>
+    /// argument of <see cref="KnownTileSources.Create"/>. Without a key the tile request fails with HTTP
+    /// status 401.
+    /// </summary>
     HereSatellite,
+    /// <summary>
+    /// The satellite imagery with roads and labels (style explore.satellite.day) of HERE, from its Raster Tile API v3. It needs an API key of HERE, passed as the <c>apiKey</c>
+    /// argument of <see cref="KnownTileSources.Create"/>. Without a key the tile request fails with HTTP
+    /// status 401.
+    /// </summary>
     HereHybrid,
+    /// <summary>
+    /// The topographic map (style topo.day) of HERE, from its Raster Tile API v3. It needs an API key of HERE, passed as the <c>apiKey</c>
+    /// argument of <see cref="KnownTileSources.Create"/>. Without a key the tile request fails with HTTP
+    /// status 401.
+    /// </summary>
     HereTerrain
 }
 
@@ -195,25 +215,21 @@ public static class KnownTileSources
                 "https://sg.geodatenzentrum.de/wmts_topplus_open/tile/1.0.0/web_scale_grau/default/WEBMERCATOR/{z}/{y}/{x}.png",
                 name: source.ToString(), persistentCache: persistentCache,
                 attribution: BKGAttribution, configureHttpRequestMessage: configureHttpRequestMessage),
-            KnownTileSource.HereNormal => new HttpTileSource(new GlobalSphericalMercator(Math.Max(0, minZoomLevel), Math.Min(19, maxZoomLevel)),
-                "https://{s}.base.maps.ls.hereapi.com/maptile/2.1/maptile/newest/normal.day/{z}/{x}/{y}/256/png8?apiKey={k}",
-                ["1", "2", "3", "4"], apiKey,
-                name: source.ToString(), persistentCache: persistentCache,
+            KnownTileSource.HereNormal => new HttpTileSource(new GlobalSphericalMercator(Math.Max(0, minZoomLevel), Math.Min(20, maxZoomLevel)),
+                HereUrl("explore.day", "png8", apiKey),
+                apiKey: apiKey, name: source.ToString(), persistentCache: persistentCache,
                 attribution: HereAttribution, configureHttpRequestMessage: configureHttpRequestMessage),
-            KnownTileSource.HereSatellite => new HttpTileSource(new GlobalSphericalMercator(Math.Max(0, minZoomLevel), Math.Min(19, maxZoomLevel)),
-                "https://{s}.aerial.maps.ls.hereapi.com/maptile/2.1/maptile/newest/satellite.day/{z}/{x}/{y}/256/png8?apiKey={k}",
-                ["1", "2", "3", "4"], apiKey,
-                name: source.ToString(), persistentCache: persistentCache,
+            KnownTileSource.HereSatellite => new HttpTileSource(new GlobalSphericalMercator(Math.Max(0, minZoomLevel), Math.Min(20, maxZoomLevel)),
+                HereUrl("satellite.day", "jpeg", apiKey),
+                apiKey: apiKey, name: source.ToString(), persistentCache: persistentCache,
                 attribution: HereAttribution, configureHttpRequestMessage: configureHttpRequestMessage),
-            KnownTileSource.HereHybrid => new HttpTileSource(new GlobalSphericalMercator(Math.Max(0, minZoomLevel), Math.Min(19, maxZoomLevel)),
-                "https://{s}.aerial.maps.ls.hereapi.com/maptile/2.1/maptile/newest/hybrid.grey.day/{z}/{x}/{y}/256/png8?apiKey={k}",
-                ["1", "2", "3", "4"], apiKey,
-                name: source.ToString(), persistentCache: persistentCache,
+            KnownTileSource.HereHybrid => new HttpTileSource(new GlobalSphericalMercator(Math.Max(0, minZoomLevel), Math.Min(20, maxZoomLevel)),
+                HereUrl("explore.satellite.day", "jpeg", apiKey),
+                apiKey: apiKey, name: source.ToString(), persistentCache: persistentCache,
                 attribution: HereAttribution, configureHttpRequestMessage: configureHttpRequestMessage),
-            KnownTileSource.HereTerrain => new HttpTileSource(new GlobalSphericalMercator(Math.Max(0, minZoomLevel), Math.Min(19, maxZoomLevel)),
-                "https://{s}.aerial.maps.ls.hereapi.com/maptile/2.1/maptile/newest/terrain.day/{z}/{x}/{y}/256/png8?apiKey={k}",
-                ["1", "2", "3", "4"], apiKey,
-                name: source.ToString(), persistentCache: persistentCache,
+            KnownTileSource.HereTerrain => new HttpTileSource(new GlobalSphericalMercator(Math.Max(0, minZoomLevel), Math.Min(20, maxZoomLevel)),
+                HereUrl("topo.day", "png8", apiKey),
+                apiKey: apiKey, name: source.ToString(), persistentCache: persistentCache,
                 attribution: HereAttribution, configureHttpRequestMessage: configureHttpRequestMessage),
             _ => throw new NotSupportedException("KnownTileSource not known"),
         };
@@ -226,7 +242,7 @@ public static class KnownTileSources
     /// </summary>
     /// <remarks>
     /// Without a key the OpenCycleMap sources give tiles that have 'API Key Required' printed on them, and the
-    /// tile requests of the Stamen and Here sources fail. The Bing sources are not included: the terms of Bing
+    /// tile requests of the Stamen and Here sources fail with HTTP status 401. The Bing sources are not included: the terms of Bing
     /// Maps ask for a key, but the tiles are served without one.
     /// </remarks>
     /// <param name="source">The source</param>
@@ -254,5 +270,13 @@ public static class KnownTileSources
     {
         var url = $"https://tiles.stadiamaps.com/tiles/{style}/{{z}}/{{x}}/{{y}}.{extension}";
         return string.IsNullOrEmpty(apiKey) ? url : url + "?api_key={k}";
+    }
+
+    // The Raster Tile API v3 of HERE. It replaces the Map Tile API v2, which HERE has switched off. Without an
+    // API key it answers with a 401, also when the url has no key at all.
+    private static string HereUrl(string style, string format, string? apiKey)
+    {
+        var url = $"https://maps.hereapi.com/v3/base/mc/{{z}}/{{x}}/{{y}}/{format}?style={style}&size=256";
+        return string.IsNullOrEmpty(apiKey) ? url : url + "&apiKey={k}";
     }
 }
