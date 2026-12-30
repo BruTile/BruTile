@@ -63,6 +63,23 @@ public class HttpTileSourceTests
         Assert.NotNull(response);
     }
 
+    [Test]
+    public void TestGetTileAsyncThrowsWithoutUserAgent()
+    {
+        // Arrange
+        var tileInfo = new TileInfo { Index = new TileIndex(3, 5, 7) };
+        var httpTileSource = CreateHttpTileSource();
+        var mockHttp = new MockHttpMessageHandler();
+        mockHttp.When(httpTileSource.GetUrl(tileInfo).ToString())
+            .Respond("image/png", new MemoryStream([0x01, 0x02, 0x03, 0x04]));
+        var httpClient = new HttpClient(mockHttp);
+
+        // Act & Assert
+        var exception = NUnit.Framework.Assert.ThrowsAsync<System.Exception>(
+            () => httpTileSource.GetTileAsync(httpClient, tileInfo, CancellationToken.None));
+        Assert.IsTrue(exception!.Message.Contains("User-Agent"));
+    }
+
     private static HttpTileSource CreateHttpTileSource(string? userAgentOverride = null)
     {
         var tileSchema = new GlobalSphericalMercator();

@@ -64,7 +64,11 @@ public class HttpTileSource(
         using var requestMessage = new HttpRequestMessage(HttpMethod.Get, GetUrl(tileInfo));
         if (ConfigureHttpRequestMessage is not null)
             ConfigureHttpRequestMessage(requestMessage);
-        if (httpClient.DefaultRequestHeaders.UserAgent.Count == 0 && requestMessage.Headers.UserAgent.Count == 0)
+        // A tile service needs to be able to tell applications apart, so that abuse by one application does not
+        // get all users of BruTile blocked. Outside the browser the User-Agent does that. In the browser the
+        // request is sent by the browser, which identifies itself and the web page, so no User-Agent is needed.
+        if (!OperatingSystem.IsBrowser()
+            && httpClient.DefaultRequestHeaders.UserAgent.Count == 0 && requestMessage.Headers.UserAgent.Count == 0)
             throw new Exception("Set a User-Agent header that is specific to your application or to this tile service.");
         using var response = await httpClient.SendAsync(requestMessage, cancellationToken);
         response.EnsureSuccessStatusCode();
