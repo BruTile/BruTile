@@ -23,11 +23,25 @@ BruTile puts the key in the URL of each tile request, in the place where the ser
 | `OpenStreetMap` | No | |
 | `OpenCycleMap`, `OpenCycleMapTransport` | Yes. Without a key the tiles have "API Key Required" printed on them. | [Thunderforest](https://www.thunderforest.com/) |
 | `BingAerial`, `BingHybrid`, `BingRoads` | Yes, according to the terms of Bing Maps. | Microsoft |
+| `StamenToner`, `StamenTonerLite`, `StamenWatercolor`, `StamenTerrain` | Yes. Without a key the tile request fails with HTTP status 401. | [Stadia Maps](https://stadiamaps.com/), which serves the Stamen styles since 2023 |
 | `Esri...` | No | |
 | `BKGTopPlusColor`, `BKGTopPlusGrey` | No | |
-| `Here...` | Yes | HERE |
+| `Here...` | Yes. The address that BruTile uses no longer answers (HTTP status 410), with or without a key. | HERE |
 
 Sources that need no key ignore the `apiKey` argument.
+
+### Tell your user that a key is missing
+
+A map that stays empty looks like a bug. `KnownTileSources.RequiresApiKey` tells you which sources give no usable tiles without a key, so that your application can say so:
+
+```c#
+if (KnownTileSources.RequiresApiKey(KnownTileSource.StamenToner) && apiKey is null)
+    ShowMessage("This tile source needs an API key of its tile service.");
+```
+
+It is true for the OpenCycleMap, Stamen and Here sources. It is false for the Bing sources: the terms of Bing Maps ask for a key, but the tiles are served without one.
+
+When a key is missing or not valid, most services answer with HTTP status 401 or 403. `GetTileAsync` then throws an `HttpRequestException` with that `StatusCode`. Catch it and show the reason. The sample BruTile.Demo does both: it labels the sources that need a key, has a box to type your key in, and shows a message when the tile service refuses a request.
 
 ## A service that is not in the list
 

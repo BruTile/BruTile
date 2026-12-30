@@ -31,9 +31,29 @@ public enum KnownTileSource
     BingAerialStaging,
     BingHybridStaging,
     BingRoadsStaging,
+    /// <summary>
+    /// The Stamen Toner style, which Stadia Maps serves since 2023. It needs an API key of Stadia Maps, passed
+    /// as the <c>apiKey</c> argument of <see cref="KnownTileSources.Create"/>. Without a key the tile request
+    /// fails with HTTP status 401.
+    /// </summary>
     StamenToner,
+    /// <summary>
+    /// The Stamen Toner Lite style, which Stadia Maps serves since 2023. It needs an API key of Stadia Maps, passed
+    /// as the <c>apiKey</c> argument of <see cref="KnownTileSources.Create"/>. Without a key the tile request
+    /// fails with HTTP status 401.
+    /// </summary>
     StamenTonerLite,
+    /// <summary>
+    /// The Stamen Watercolor style, which Stadia Maps serves since 2023. It needs an API key of Stadia Maps, passed
+    /// as the <c>apiKey</c> argument of <see cref="KnownTileSources.Create"/>. Without a key the tile request
+    /// fails with HTTP status 401.
+    /// </summary>
     StamenWatercolor,
+    /// <summary>
+    /// The Stamen Terrain style, which Stadia Maps serves since 2023. It needs an API key of Stadia Maps, passed
+    /// as the <c>apiKey</c> argument of <see cref="KnownTileSources.Create"/>. Without a key the tile request
+    /// fails with HTTP status 401.
+    /// </summary>
     StamenTerrain,
     EsriWorldTopo,
     EsriWorldPhysical,
@@ -60,15 +80,17 @@ public static class KnownTileSources
     private static readonly Attribution ThunderforestAttribution = new(
         "Maps © Thunderforest, Data © OpenStreetMap contributors", "https://www.thunderforest.com");
     private static readonly Attribution HereAttribution = new("© HERE (" + CurrentYear + ")", "https://www.here.com");
-    private static readonly Attribution StamenAttribution = new("© Stamen Design, under CC BY 3.0", "http://creativecommons.org/licenses/by/3.0");
+    private static readonly Attribution StamenAttribution = new(
+        "© Stadia Maps © Stamen Design © OpenMapTiles © OpenStreetMap contributors", "https://stadiamaps.com");
 
     /// <summary>
     /// Static factory method for known tile services
     /// </summary>
     /// <param name="source">The source</param>
     /// <param name="apiKey">The API key of the tile service, for the sources that use one: OpenCycleMap,
-    /// OpenCycleMapTransport, the Bing sources and the Here sources. BruTile has no API keys of its own. You get
-    /// a key from the tile service, under its terms. The other sources ignore this argument.</param>
+    /// OpenCycleMapTransport, the Stamen sources, the Bing sources and the Here sources. BruTile has no API keys
+    /// of its own. You get a key from the tile service, under its terms. The other sources ignore this argument.
+    /// See <see cref="RequiresApiKey"/> for the sources that do not work without a key.</param>
     /// <param name="persistentCache">A place to permanently store tiles (file of database)</param>
     /// <param name="configureHttpRequestMessage">Some http tile sources require specific headers, like a 'User-Agent' or 'Referer'. These can be added through this configuration method.</param>
     /// <param name="minZoomLevel">The minimum zoom level</param>
@@ -125,23 +147,23 @@ public static class KnownTileSources
                 persistentCache: persistentCache,
                 configureHttpRequestMessage: configureHttpRequestMessage),
             KnownTileSource.StamenToner => new HttpTileSource(new GlobalSphericalMercator(Math.Max(0, minZoomLevel), Math.Min(19, maxZoomLevel)),
-                "https://stamen-tiles-{s}.a.ssl.fastly.net/toner/{z}/{x}/{y}.png",
-                ["a", "b", "c", "d"], name: source.ToString(),
+                StadiaUrl("stamen_toner", "png", apiKey),
+                apiKey: apiKey, name: source.ToString(),
                 persistentCache: persistentCache,
                 attribution: StamenAttribution, configureHttpRequestMessage: configureHttpRequestMessage),
             KnownTileSource.StamenTonerLite => new HttpTileSource(new GlobalSphericalMercator(Math.Max(0, minZoomLevel), Math.Min(19, maxZoomLevel)),
-                "https://stamen-tiles-{s}.a.ssl.fastly.net/toner-lite/{z}/{x}/{y}.png",
-                ["a", "b", "c", "d"], name: source.ToString(),
+                StadiaUrl("stamen_toner_lite", "png", apiKey),
+                apiKey: apiKey, name: source.ToString(),
                 persistentCache: persistentCache,
                 attribution: StamenAttribution, configureHttpRequestMessage: configureHttpRequestMessage),
-            KnownTileSource.StamenWatercolor => new HttpTileSource(new GlobalSphericalMercator(Math.Max(0, minZoomLevel), Math.Min(19, maxZoomLevel)),
-                "https://stamen-tiles-{s}.a.ssl.fastly.net/watercolor/{z}/{x}/{y}.jpg",
-                ["a", "b", "c", "d"], name: source.ToString(),
+            KnownTileSource.StamenWatercolor => new HttpTileSource(new GlobalSphericalMercator(Math.Max(0, minZoomLevel), Math.Min(16, maxZoomLevel)),
+                StadiaUrl("stamen_watercolor", "jpg", apiKey),
+                apiKey: apiKey, name: source.ToString(),
                 persistentCache: persistentCache,
                 attribution: StamenAttribution, configureHttpRequestMessage: configureHttpRequestMessage),
             KnownTileSource.StamenTerrain => new HttpTileSource(new GlobalSphericalMercator(Math.Max(0, minZoomLevel), Math.Min(19, maxZoomLevel)),
-                "https://stamen-tiles-{s}.a.ssl.fastly.net/terrain/{z}/{x}/{y}.jpg",
-                ["a", "b", "c", "d"], name: source.ToString(),
+                StadiaUrl("stamen_terrain", "png", apiKey),
+                apiKey: apiKey, name: source.ToString(),
                 persistentCache: persistentCache,
                 attribution: StamenAttribution, configureHttpRequestMessage: configureHttpRequestMessage),
             KnownTileSource.EsriWorldTopo => new HttpTileSource(new GlobalSphericalMercator(Math.Max(0, minZoomLevel), Math.Min(19, maxZoomLevel)),
@@ -197,11 +219,40 @@ public static class KnownTileSources
         };
     }
 
+    /// <summary>
+    /// Tells if a known tile source gives no usable tiles without an API key. Use it to tell the user that a
+    /// key is missing, instead of showing a map that stays empty. For these sources pass your own key as the
+    /// <c>apiKey</c> argument of <see cref="Create"/>. BruTile has no API keys of its own.
+    /// </summary>
+    /// <remarks>
+    /// Without a key the OpenCycleMap sources give tiles that have 'API Key Required' printed on them, and the
+    /// tile requests of the Stamen and Here sources fail. The Bing sources are not included: the terms of Bing
+    /// Maps ask for a key, but the tiles are served without one.
+    /// </remarks>
+    /// <param name="source">The source</param>
+    /// <returns>True if the source needs an API key</returns>
+    public static bool RequiresApiKey(KnownTileSource source)
+    {
+        return source is KnownTileSource.OpenCycleMap or KnownTileSource.OpenCycleMapTransport
+            or KnownTileSource.StamenToner or KnownTileSource.StamenTonerLite
+            or KnownTileSource.StamenWatercolor or KnownTileSource.StamenTerrain
+            or KnownTileSource.HereNormal or KnownTileSource.HereSatellite
+            or KnownTileSource.HereHybrid or KnownTileSource.HereTerrain;
+    }
+
     // Without an API key Thunderforest still answers, with tiles that have 'API Key Required' printed on them.
     // So the key is left out of the url when there is none, instead of sending an invalid one, which gives a 401.
     private static string ThunderforestUrl(string style, string? apiKey)
     {
         var url = $"https://tile.thunderforest.com/{style}/{{z}}/{{x}}/{{y}}.png";
         return string.IsNullOrEmpty(apiKey) ? url : url + "?apikey={k}";
+    }
+
+    // Stadia Maps serves the Stamen styles since 2023. Without an API key it answers with a 401, also when the
+    // url has no key at all, so there is nothing to gain by sending an empty one.
+    private static string StadiaUrl(string style, string extension, string? apiKey)
+    {
+        var url = $"https://tiles.stadiamaps.com/tiles/{style}/{{z}}/{{x}}/{{y}}.{extension}";
+        return string.IsNullOrEmpty(apiKey) ? url : url + "?api_key={k}";
     }
 }

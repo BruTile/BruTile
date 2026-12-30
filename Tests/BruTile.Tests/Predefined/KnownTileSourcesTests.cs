@@ -56,6 +56,55 @@ public class KnownTileSourcesTests
         Assert.AreEqual(expectedUrl, url.ToString());
     }
 
+    [TestCase(KnownTileSource.StamenToner, "https://tiles.stadiamaps.com/tiles/stamen_toner/7/3/5.png?api_key=my-key")]
+    [TestCase(KnownTileSource.StamenTonerLite, "https://tiles.stadiamaps.com/tiles/stamen_toner_lite/7/3/5.png?api_key=my-key")]
+    [TestCase(KnownTileSource.StamenWatercolor, "https://tiles.stadiamaps.com/tiles/stamen_watercolor/7/3/5.jpg?api_key=my-key")]
+    [TestCase(KnownTileSource.StamenTerrain, "https://tiles.stadiamaps.com/tiles/stamen_terrain/7/3/5.png?api_key=my-key")]
+    public void CreateShouldPutTheApiKeyInTheUrlOfStamenSources(KnownTileSource source, string expectedUrl)
+    {
+        // Arrange
+        var tileSource = KnownTileSources.Create(source, apiKey: "my-key");
+
+        // Act
+        var url = tileSource.GetUrl(new TileInfo { Index = new TileIndex(3, 5, 7) });
+
+        // Assert
+        Assert.AreEqual(expectedUrl, url.ToString());
+    }
+
+    [Test]
+    public void CreateShouldLeaveTheApiKeyOutOfTheUrlOfStamenSourcesWhenThereIsNone()
+    {
+        // Arrange
+        var tileSource = KnownTileSources.Create(KnownTileSource.StamenToner);
+
+        // Act
+        var url = tileSource.GetUrl(new TileInfo { Index = new TileIndex(3, 5, 7) });
+
+        // Assert
+        Assert.AreEqual("https://tiles.stadiamaps.com/tiles/stamen_toner/7/3/5.png", url.ToString());
+    }
+
+    [TestCase(KnownTileSource.OpenStreetMap, false)]
+    [TestCase(KnownTileSource.OpenCycleMap, true)]
+    [TestCase(KnownTileSource.OpenCycleMapTransport, true)]
+    [TestCase(KnownTileSource.BingAerial, false)]
+    [TestCase(KnownTileSource.StamenToner, true)]
+    [TestCase(KnownTileSource.StamenTonerLite, true)]
+    [TestCase(KnownTileSource.StamenWatercolor, true)]
+    [TestCase(KnownTileSource.StamenTerrain, true)]
+    [TestCase(KnownTileSource.EsriWorldTopo, false)]
+    [TestCase(KnownTileSource.BKGTopPlusColor, false)]
+    [TestCase(KnownTileSource.HereNormal, true)]
+    public void RequiresApiKeyShouldTellWhichSourcesNeedAKey(KnownTileSource source, bool expected)
+    {
+        // Act
+        var requiresApiKey = KnownTileSources.RequiresApiKey(source);
+
+        // Assert
+        Assert.AreEqual(expected, requiresApiKey);
+    }
+
     private class TestPersistentCache : IPersistentCache<byte[]>
     {
         public void Add(TileIndex index, byte[] tile)
