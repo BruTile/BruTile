@@ -1,5 +1,5 @@
 # BruTile
-BruTile is a .NET Standard 2.0 library to access tile services like OpenStreetMap and Bing. Such tile services store pre-rendered tiles for a certain area and for various levels of detail. BruTile helps to determine which tiles to fetch for a certain viewport of a map. 
+BruTile is a .NET library to access tile services like OpenStreetMap and Bing. Such tile services store pre-rendered tiles for a certain area and for various levels of detail. BruTile helps to determine which tiles to fetch for a certain viewport of a map. 
 BruTile returns tiles as raw image streams and has no dependency on a specific client platform. BruTile does not display those tiles. You need to use a mapping library like SharpMap, ArcBruTile or [Mapsui](https://github.com/Mapsui/Mapsui) or write your own code to display tiles. 
 
 What BruTile does is:
@@ -8,17 +8,14 @@ What BruTile does is:
 2. Helps to calculate which tiles you need, given a certain map extent and a map resolution (units per pixel). 
 3. Helps you fetch those tiles.
 
-### BruTile is a .NET Standard library
+### Supported .NET versions
 
-**BruTile V4** consists of 2 nugets that support .NET Standard 2.0.
+**BruTile 6** consists of 2 NuGet packages.
 
 | Library                  |   Targeted Framework  |
 | ------------------------ | --------------------- |
-| BruTile                  |  .NET Standard 2.0    |
-| BruTile.MbTiles          |  .NET Standard 2.0    |
-
-- Support for .NET Framework 4.5 has been removed (also the samples and tests have moved to .NET Core). 
-- BruTile.Desktop and BruTile.Desktop.DbCache have been deleted and their content has moved to the BruTile nuget.
+| BruTile                  |  .NET 8 and .NET 9    |
+| BruTile.MbTiles          |  .NET 8 and .NET 9    |
 
 ### Supported tile service protocols:
 * [WMTS](http://www.opengeospatial.org/standards/wmts)

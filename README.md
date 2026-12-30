@@ -5,7 +5,7 @@
 | NuGet BruTile.MbTiles | [![NuGet Status](http://img.shields.io/nuget/v/BruTile.MbTiles.svg?style=flat)](https://www.nuget.org/packages/BruTile.MbTiles/) |
 
 ### BruTile
-BruTile is a .NET Standard 2.0 library to access tile services like OpenStreetMap and Bing. Such tile services store pre-rendered tiles for a certain area and for various levels of detail. BruTile helps to determine which tiles to fetch for a certain viewport of a map. 
+BruTile is a .NET library to access tile services like OpenStreetMap and Bing. Such tile services store pre-rendered tiles for a certain area and for various levels of detail. BruTile helps to determine which tiles to fetch for a certain viewport of a map. 
 BruTile returns tiles as raw image streams and has no dependency on a specific client platform. BruTile does not display those tiles. You need to use a mapping library like SharpMap, ArcBruTile or [Mapsui](https://github.com/Mapsui/Mapsui) or write your own code to display tiles. 
 
 What BruTile does is:
@@ -14,17 +14,14 @@ What BruTile does is:
 2. Helps to calculate which tiles you need, given a certain map extent and a map resolution (units per pixel). 
 3. Helps you fetch those tiles.
 
-### BruTile is a .NET Standard library
+### Supported .NET versions
 
-**BruTile V4** consists of 2 nugets that support .NET Standard 2.0.
+**BruTile 6** consists of 2 NuGet packages.
 
 | Library                  |   Targeted Framework  |
 | ------------------------ | --------------------- |
-| BruTile                  |  .NET Standard 2.0    |
-| BruTile.MbTiles          |  .NET Standard 2.0    |
-
-- Support for .NET Framework 4.5 has been removed (also the samples and tests have moved to .NET Core). 
-- BruTile.Desktop and BruTile.Desktop.DbCache have been deleted and their content has moved to the BruTile nuget.
+| BruTile                  |  .NET 8 and .NET 9    |
+| BruTile.MbTiles          |  .NET 8 and .NET 9    |
 
 ### Demo
 For a demo showing various data sources download the source code and run BruTile.Demo in the Samples folder
@@ -42,7 +39,7 @@ PM> install-package BruTile
 // This is an example that creates the OpenStreetMap tile source:
 var tileSource = new HttpTileSource(new GlobalSphericalMercator(0, 18),
     "http://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
-    new[] {"a", "b", "c"}, "OSM");
+    ["a", "b", "c"], "OSM");
 ```
 ### 3) Calculate which tiles you need
 ```c#
@@ -57,17 +54,21 @@ var tileInfos = tileSource.Schema.GetTileInfos(extent, resolution);
 
 ```c#
 Console.WriteLine("Show tile info");
+using var httpClient = new HttpClient();
+httpClient.DefaultRequestHeaders.Add("User-Agent", "User-Agent-For-BruTile-GettingStarted-Sample");
 foreach (var tileInfo in tileInfos)
 {
-    var tile = await tileSource.GetTileAsync(tileInfo);
+    var tile = await tileSource.GetTileAsync(httpClient, tileInfo, CancellationToken.None);
 
     Console.WriteLine(
         $"tile col: {tileInfo.Index.Col}, " +
         $"tile row: {tileInfo.Index.Row}, " +
         $"tile level: {tileInfo.Index.Level} , " +
-        $"tile size {tile.Length}");
+        $"tile size {tile?.Length ?? 0}");
 }
 ```
+BruTile does not fetch a tile without a User-Agent. Use one that is specific to your application. See [User-Agent](https://brutile.github.io/BruTile/user-agent/) for the reason.
+
 Output:
 ```console
     tile col: 0, tile row: 0, tile level: 1 , tile size 11276
@@ -95,7 +96,7 @@ The predefined tile sources are defined in a single file. Take a look at that fi
 ```c#
 var mbtilesTilesource = new MbTilesTileSource(new SQLiteConnectionString("Resources/world.mbtiles", false));
 var mbTilesTile = await mbtilesTilesource.GetTileAsync(new TileInfo { Index = new TileIndex(0, 0, 0) });
-Console.WriteLine($"This is a byte array of an image file loaded from MBTiles with size: {mbTilesTile.Length}");
+Console.WriteLine($"This is a byte array of an image file loaded from MBTiles with size: {mbTilesTile?.Length ?? 0}");
 ```
 Output:
 ```console
