@@ -10,3 +10,10 @@ nav:
   - 'releasing.md'
 repo_url: https://github.com/BruTile/BruTile/
 edit_uri: blob/main/documentation/mkdocs/docs
+markdown_extensions:
+  # Includes code from the samples in the pages, so that the documentation shows code that compiles.
+  - pymdownx.snippets:
+      base_path:
+        - !relative $config_dir/../..
+      check_paths: true
+      dedent_subsections: true
