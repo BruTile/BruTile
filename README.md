@@ -38,8 +38,8 @@ PM> install-package BruTile
 ```c#
 // This is an example that creates the OpenStreetMap tile source:
 var tileSource = new HttpTileSource(new GlobalSphericalMercator(0, 18),
-    "http://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
-    ["a", "b", "c"], "OSM");
+    "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+    name: "OSM");
 ```
 ### 3) Calculate which tiles you need
 ```c#
