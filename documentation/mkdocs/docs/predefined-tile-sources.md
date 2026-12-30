@@ -26,7 +26,7 @@ BruTile puts the key in the URL of each tile request, in the place where the ser
 | `StamenToner`, `StamenTonerLite`, `StamenWatercolor`, `StamenTerrain` | Yes. Without a key the tile request fails with HTTP status 401. | [Stadia Maps](https://stadiamaps.com/), which serves the Stamen styles since 2023 |
 | `Esri...` | No | |
 | `BKGTopPlusColor`, `BKGTopPlusGrey` | No | |
-| `Here...` | Yes. The address that BruTile uses no longer answers (HTTP status 410), with or without a key. | HERE |
+| `HereNormal`, `HereSatellite`, `HereHybrid`, `HereTerrain` | Yes. Without a key the tile request fails with HTTP status 401. | [HERE](https://www.here.com/platform), for its Raster Tile API v3 |
 
 Sources that need no key ignore the `apiKey` argument.
 
