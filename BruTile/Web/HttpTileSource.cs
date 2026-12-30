@@ -42,6 +42,14 @@ public class HttpTileSource(
     /// <summary>
     /// Gets the actual image content of the tile as byte array
     /// </summary>
+    /// <remarks>
+    /// Outside the browser the request needs a User-Agent header that is specific to your application. Set it in
+    /// the <see cref="HttpClient.DefaultRequestHeaders"/> of <paramref name="httpClient"/>, or with the
+    /// <c>configureHttpRequestMessage</c> argument of the constructor. BruTile has no default User-Agent, because
+    /// a tile service blocks a User-Agent that many applications share as soon as one of them misuses the service.
+    /// See https://brutile.github.io/BruTile/user-agent/.
+    /// </remarks>
+    /// <exception cref="Exception">The request has no User-Agent header, and the code does not run in the browser.</exception>
     public virtual async Task<byte[]?> GetTileAsync(HttpClient httpClient, TileInfo tileInfo,
         CancellationToken? cancellationToken = null)
     {
