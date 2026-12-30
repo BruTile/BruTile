@@ -5,10 +5,20 @@
         Title="MainWindow" Height="500" Width="800">
     <Grid>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="200" />
+            <ColumnDefinition Width="270" />
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
-        <StackPanel x:Name="Layers" Grid.Column="0" Background="White"></StackPanel>
+        <DockPanel Grid.Column="0" Background="White">
+            <StackPanel DockPanel.Dock="Top" Margin="4">
+                <TextBlock Text="API key, for the tile sources that need one" TextWrapping="Wrap" />
+                <TextBox x:Name="ApiKey" AutomationProperties.AutomationId="ApiKey" />
+            </StackPanel>
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel x:Name="Layers"></StackPanel>
+            </ScrollViewer>
+        </DockPanel>
         <demo:MapControl x:Name="MapControl" Grid.Column="1" VerticalAlignment="Stretch" HorizontalAlignment="Stretch" Background="DimGray"></demo:MapControl>
+        <TextBlock x:Name="Message" AutomationProperties.AutomationId="Message" Grid.Column="1" VerticalAlignment="Top"
+                   Margin="8" Padding="8" Background="#E6FFFFFF" TextWrapping="Wrap" Visibility="Collapsed" />
     </Grid>
 </Window>

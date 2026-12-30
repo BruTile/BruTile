@@ -24,6 +24,12 @@ internal class MapControl : Grid
     private Point _previousMousePosition;
     private Viewport? _viewport;
 
+    /// <summary>
+    /// Raised on the UI thread when a tile could not be fetched, so that the application can tell the user why
+    /// the map stays empty.
+    /// </summary>
+    public event EventHandler<Exception>? FetchFailed;
+
     public MapControl()
     {
         var canvas = new Canvas
@@ -117,6 +123,9 @@ internal class MapControl : Grid
             Dispatcher.Invoke(() => FetcherOnDataChanged(sender, e));
         else
         {
+            if (e.Error is not null)
+                FetchFailed?.Invoke(this, e.Error);
+
             if (e.Error is null && e.Tile is not null && e.Tile.Data is not null)
             {
                 var image = TileToImage(e.Tile.Data);
