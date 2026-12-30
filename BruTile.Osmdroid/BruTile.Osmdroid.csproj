@@ -3,6 +3,10 @@
     <PropertyGroup>
         <TargetFrameworks>net8.0;net9.0</TargetFrameworks>
         <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
+        <!-- Ships the XML documentation comments in the NuGet package, so that editors and AI assistants show them.
+             CS1591 (missing comment) is off because many public members have no comment yet. -->
+        <GenerateDocumentationFile>true</GenerateDocumentationFile>
+        <NoWarn>$(NoWarn);CS1591</NoWarn>
         <Description>Extension for BruTile to enable access to Osmdroid's offline tile store files (sqlite format)</Description>
         <PackageTags>tiling brutile osmdroid sqlite</PackageTags>
     </PropertyGroup>

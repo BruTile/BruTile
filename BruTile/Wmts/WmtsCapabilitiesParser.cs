@@ -49,6 +49,7 @@ public class WmtsCapabilitiesParser
     /// </summary>
     /// <param name="source">The source stream</param>
     /// <param name="axisOrder">The way how axis order should be interpreted for &lt;ows:BoundingBox&gt;es</param>
+    /// <param name="configureHttpRequestMessage">Adds headers to the tile requests of the tile sources, like a 'User-Agent' or 'Referer'.</param>
     /// <returns>An enumeration of tile sources</returns>
     public static List<HttpTileSource> Parse(Stream source,
         BoundingBoxAxisOrderInterpretation axisOrder = BoundingBoxAxisOrderInterpretation.Natural,
@@ -73,6 +74,7 @@ public class WmtsCapabilitiesParser
     /// </summary>
     /// <param name="capabilities">The capabilities document</param>
     /// <param name="tileSchemas">A set of</param>
+    /// <param name="configureHttpRequestMessage">Adds headers to the tile requests of the tile sources, like a 'User-Agent' or 'Referer'.</param>
     /// <returns></returns>
     private static List<HttpTileSource> GetLayers(Capabilities capabilities, List<WmtsTileSchema> tileSchemas,
         Action<HttpRequestMessage>? configureHttpRequestMessage = null)
