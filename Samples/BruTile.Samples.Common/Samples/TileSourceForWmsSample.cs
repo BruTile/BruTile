@@ -11,7 +11,7 @@ public static class TileSourceForWmsSample
 {
     public static ITileSource Create()
     {
-        const string url = "http://geodata.nationaalgeoregister.nl/omgevingswarmte/wms?SERVICE=WMS&VERSION=1.1.1";
+        const string url = "https://service.pdok.nl/rvo/omgevingswarmte/wms/v1_0?SERVICE=WMS&VERSION=1.1.1";
         // You need to know the schema. This can be a problem. Usually it is GlobalSphericalMercator
         var schema = new WkstNederlandSchema { Format = "image/png" };
         var wmscUrlBuilder = new WmscUrlBuilder(new Uri(url), schema, ["koudegeslotenwkobuurt"], []);
