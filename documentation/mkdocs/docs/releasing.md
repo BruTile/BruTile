@@ -38,6 +38,31 @@ A version on nuget.org can be hidden but not removed or replaced, so this step c
 
 If one of these steps fails, choose **Re-run failed jobs**. Steps that were already done are skipped.
 
+## When package validation fails
+
+Every build compares the three NuGet packages with the last stable release on nuget.org, the baseline. It fails when the public API has a breaking change, such as a removed or renamed member (`CP0002`) or a dropped target framework (`PKV006`). The baseline is `PackageValidationBaselineVersion` in `Directory.Build.targets`. New members are not a breaking change.
+
+The check does not see a change in behavior, a renamed parameter or a changed package dependency. Those still need a review.
+
+When it fails, choose one:
+
+- **Fix the break.** This is the normal choice. Put the old member back, for example as an `[Obsolete]` member that calls the new one.
+- **Accept the break on purpose.** Add a suppression to the package that has the break, here `BruTile`:
+
+    ```powershell
+    dotnet build BruTile -p:ApiCompatGenerateSuppressionFile=true
+    ```
+
+    This writes `CompatibilitySuppressions.xml` in the project folder. Check that it lists only the break you want to accept, and commit it with the change. At the next release, put a warning about the break at the top of the release notes.
+
+### Move the baseline after a stable release
+
+Do this when a stable release is on nuget.org, not after a pre-release. In one pull request:
+
+1. Set `PackageValidationBaselineVersion` in `Directory.Build.targets` to the new version.
+2. Set `Version` in `Directory.Build.props` to the new version too. A local build uses it, and fails with `CP0003` when it is lower than the baseline.
+3. Delete the `CompatibilitySuppressions.xml` files. The breaks they accept are part of the new baseline.
+
 ## Patch releases
 
 For a patch release, create a branch off the tag you want to patch (e.g. `release/6.1`), cherry-pick or backport the fix, and start the workflow from that branch.
