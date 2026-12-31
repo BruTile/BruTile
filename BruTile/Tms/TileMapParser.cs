@@ -35,12 +35,13 @@ public static class TileMapParser
     /// </summary>
     /// <remarks>
     /// The zoom levels are the 'order' values in the document and the rows are numbered upwards
-    /// (<see cref="YAxis.TMS"/>). The name of the tile source is empty. The title of the map is in
-    /// <see cref="ITileSchema.Name"/> of its schema.
+    /// (<see cref="YAxis.TMS"/>). The name of the tile source is empty, which is a known shortcoming. The title of the
+    /// map is in <see cref="ITileSchema.Name"/> of its schema.
     /// </remarks>
     /// <param name="tileMapResource">The content of the document. It is not closed after reading.</param>
-    /// <param name="overrideUrl">The address of the map, to use instead of the addresses in the document. The zoom level, column
-    /// and row are added to it. Null or empty means that the addresses in the document are used.</param>
+    /// <param name="overrideUrl">The address of the map, to use instead of the addresses in the document. The zoom
+    /// level, column and row are added to it. The addresses in the document still have to be absolute. Null or empty
+    /// means that the addresses in the document are used.</param>
     /// <param name="customParameters">Names and values to add to the query of each tile URL, for example an API key. They are added
     /// as they are, so encode special characters yourself.</param>
     /// <param name="persistentCache">Stores the tiles, so that each tile is requested only once, for example a
@@ -49,6 +50,8 @@ public static class TileMapParser
     /// service needs, such as 'User-Agent' or 'Referer'.</param>
     /// <returns>The tile source.</returns>
     /// <exception cref="InvalidOperationException">The document is not a 'TileMap' resource.</exception>
+    /// <exception cref="UriFormatException">An address in the document, or <paramref name="overrideUrl"/>, is not
+    /// absolute.</exception>
     public static HttpTileSource CreateTileSource(Stream tileMapResource, string? overrideUrl = null,
         Dictionary<string, string>? customParameters = null, IPersistentCache<byte[]>? persistentCache = null,
         Action<HttpRequestMessage>? configureHttpRequestMessage = null)
@@ -97,8 +100,8 @@ public static class TileMapParser
     /// <param name="url">The address of the document.</param>
     /// <param name="callback">Is called when the tile source is created or when it failed. This does not happen on the UI
     /// thread.</param>
-    /// <param name="overrideUrl">The address of the map, to use instead of the addresses in the document. Null or empty means that
-    /// the addresses in the document are used.</param>
+    /// <param name="overrideUrl">The address of the map, to use instead of the addresses in the document, which still
+    /// have to be absolute. Null or empty means that the addresses in the document are used.</param>
     public static void CreateTileSourceAsync(string url, CreateTileSourceCompleted callback, string? overrideUrl)
     {
         var httpClientHandler = new HttpClientHandler();

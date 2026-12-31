@@ -5242,8 +5242,9 @@ public class CrsUnitOfMeasureRegistry
     /// Gets the unit of a coordinate system.
     /// </summary>
     /// <param name="identifier">The coordinate system.</param>
-    /// <returns>The unit. It is meter when the coordinate system is not known, so for an unknown system in degrees it is
-    /// wrong.</returns>
+    /// <returns>The unit. It is meter for an EPSG code that is not in the table, for every authority other than EPSG
+    /// and OGC, and for OGC except CRS84 with version 1.3. This is a known shortcoming: for such a system in degrees it
+    /// is wrong, for example for 'OGC:CRS84'.</returns>
     /// <exception cref="FormatException">The authority is EPSG and the identifier is not a number.</exception>
     public UnitOfMeasure this[CrsIdentifier identifier]
     {

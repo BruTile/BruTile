@@ -13,9 +13,10 @@ namespace BruTile.Wmts;
 /// The zoom levels are numbered from 0, the level with the least detail. They are not the names that the service uses for its
 /// levels, which can be any text.
 /// <para>
-/// X is always the longitude or the easting and Y the latitude or the northing, also for a coordinate system that has the
-/// latitude first, such as EPSG:4326. Each level has its own origin and its own number of columns and rows, see
-/// <see cref="Resolution"/>.
+/// The origin of each level always has X as the longitude or the easting and Y as the latitude or the northing, also
+/// for a coordinate system that has the latitude first, such as EPSG:4326. For <see cref="Extent"/> this depends on the
+/// <c>axisOrder</c> argument of <see cref="WmtsCapabilitiesParser.Parse"/>. Each level has its own origin and its own
+/// number of columns and rows, see <see cref="Resolution"/>.
 /// </para>
 /// </remarks>
 public class WmtsTileSchema : ITileSchema
@@ -124,13 +125,15 @@ public class WmtsTileSchema : ITileSchema
 
     /// <summary>
     /// The identifier of the coordinate system as it is in the document, for example 'urn:ogc:def:crs:EPSG::3857' or
-    /// 'EPSG:3857'. Compare the parts of <see cref="SupportedSRS"/> instead of this text.
+    /// 'EPSG:3857'. The only change is that the parser corrects the version '6.18:3', which some documents have, to
+    /// '6.18.3'. Compare the parts of <see cref="SupportedSRS"/> instead of this text.
     /// </summary>
     public string Srs { get; set; }
 
     /// <summary>
-    /// The area for which the schema has tiles, in map units. It is the bounding box of the tile matrix set or, when the document
-    /// has none, the area of all tiles of the level with the most detail. The layer itself can cover a smaller area.
+    /// The area for which the schema has tiles, in map units. It is the bounding box of the tile matrix set. When the
+    /// document has none, or when that box has another coordinate system than the tile matrix set, it is the area of
+    /// all tiles of the level with the most detail. The layer itself can cover a smaller area.
     /// </summary>
     public Extent Extent { get; set; }
 
@@ -146,7 +149,7 @@ public class WmtsTileSchema : ITileSchema
     public YAxis YAxis { get; set; }
 
     /// <summary>
-    /// The zoom levels of the schema, sorted from the least to the most detail. The key is the zoom level, which starts at 0.
+    /// The zoom levels of the schema. The key is the zoom level. Level 0 has the least detail.
     /// </summary>
     /// <remarks>
     /// <see cref="Resolution.UnitsPerPixel"/> is calculated from the scale denominator in the document. For this WMTS uses a pixel
@@ -225,7 +228,8 @@ public class WmtsTileSchema : ITileSchema
 
     /// <summary>
     /// The name that the service uses for each zoom level. It is empty in the schemas of the tile sources that
-    /// <see cref="WmtsCapabilitiesParser.Parse"/> gives. Those tile sources do use the right names in their URLs.
+    /// <see cref="WmtsCapabilitiesParser.Parse"/> gives. This is a known shortcoming, so do not build on it. Those tile
+    /// sources do use the right names in their URLs.
     /// </summary>
     public IDictionary<int, string> LevelToIdentifier { get; set; } = new Dictionary<int, string>();
 }

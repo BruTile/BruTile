@@ -59,8 +59,9 @@ public class WmtsCapabilitiesParser
     /// <see cref="WmtsTileSchema"/>. Use its <see cref="WmtsTileSchema.Layer"/>, <see cref="WmtsTileSchema.TileMatrixSet"/>,
     /// <see cref="WmtsTileSchema.Style"/> and <see cref="WmtsTileSchema.Format"/> to choose the tile source that you need.
     /// <para>
-    /// A layer without a style and a format that is not an image are left out. The tile sources have no attribution and no
-    /// cache. You can set <see cref="HttpTileSource.Attribution"/> and <see cref="HttpTileSource.PersistentCache"/> yourself.
+    /// A layer without a style, a format that is not an image, and a combination for which the document has no tile URL
+    /// are left out. The tile sources have no attribution and no cache. You can set
+    /// <see cref="HttpTileSource.Attribution"/> and <see cref="HttpTileSource.PersistentCache"/> yourself.
     /// </para>
     /// </remarks>
     /// <param name="source">The content of the capabilities document. It is closed after reading. BruTile does not download the
@@ -71,8 +72,14 @@ public class WmtsCapabilitiesParser
     /// <param name="configureHttpRequestMessage">Is called for each tile request before it is sent. Use it to add headers that the
     /// service needs, such as 'User-Agent' or 'Referer'.</param>
     /// <returns>The tile sources.</returns>
-    /// <exception cref="InvalidOperationException">The document is not a WMTS capabilities document, or a layer uses a tile matrix
-    /// set that is not in the document or of which the coordinate system is not recognized.</exception>
+    /// <exception cref="InvalidOperationException">The document is not a WMTS capabilities document, or a layer uses a
+    /// tile matrix set that is not in the document or of which the identifier of the coordinate system can not be split
+    /// into its parts (see <see cref="CrsIdentifier.TryParse"/>). A coordinate system that BruTile does not know does
+    /// not throw: it is treated as meters with x first. This is a known shortcoming, because the resolutions are then
+    /// wrong for a system in degrees.</exception>
+    /// <exception cref="FormatException">A coordinate system has the authority EPSG and an identifier that is not a
+    /// number.</exception>
+    /// <exception cref="NullReferenceException">The document has no 'Contents' or no tile matrix sets.</exception>
     public static List<HttpTileSource> Parse(Stream source,
         BoundingBoxAxisOrderInterpretation axisOrder = BoundingBoxAxisOrderInterpretation.Natural,
         Action<HttpRequestMessage>? configureHttpRequestMessage = null)

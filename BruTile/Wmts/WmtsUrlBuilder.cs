@@ -26,7 +26,8 @@ public class WmtsUrlBuilder(IEnumerable<ResourceUrl> resourceUrls, IDictionary<i
     /// </summary>
     public const string XTag = "{TileCol}";
     /// <summary>
-    /// Tag to be replaced by the row, counted from the top.
+    /// Tag to be replaced by the row. The row is used as it is. WMTS counts the rows from the top, so the tile schema
+    /// has to have <see cref="YAxis.OSM"/>, as <see cref="WmtsTileSchema"/> has.
     /// </summary>
     public const string YTag = "{TileRow}";
     /// <summary>

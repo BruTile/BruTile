@@ -10,7 +10,8 @@ namespace BruTile.Tms;
 
 /// <summary>
 /// Creates the URL of a tile of a TMS service: 'address/level/column/row.extension', for example
-/// 'http://tileserver.com/3/1/2.png'.
+/// 'http://tileserver.com/3/1/2.png'. When there is an address for each zoom level, the level is not added:
+/// 'address/column/row.extension'.
 /// </summary>
 /// <remarks>
 /// TMS numbers the rows upwards, so the tile schema has to have <see cref="YAxis.TMS"/>. This class does not check or convert
