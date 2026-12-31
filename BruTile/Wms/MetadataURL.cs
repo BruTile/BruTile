@@ -5,13 +5,23 @@ using System.Xml.Linq;
 
 namespace BruTile.Wms;
 
+/// <summary>
+/// A link to metadata about the data of a layer.
+/// </summary>
 public class MetadataURL : XmlObject
 {
     private OnlineResource _onlineResourceField;
 
+    /// <summary>
+    /// Creates an empty object, to fill in yourself.
+    /// </summary>
     public MetadataURL()
     { }
 
+    /// <summary>
+    /// Reads the element 'MetadataURL' of a capabilities document.
+    /// </summary>
+    /// <exception cref="WmsParsingException">The document has no attribute 'type'.</exception>
     public MetadataURL(XElement node, string @namespace)
     {
         var att = node.Attribute("type") ?? throw WmsParsingException.AttributeNotFound("type");
@@ -25,6 +35,9 @@ public class MetadataURL : XmlObject
             OnlineResource = new OnlineResource(element);
     }
 
+    /// <summary>
+    /// Creates the XML element of this object. Its name is 'StyleURL' and not 'MetadataURL'.
+    /// </summary>
     public override XElement ToXElement(string @namespace)
     {
         return new XElement(XName.Get("StyleURL", @namespace),
@@ -33,10 +46,20 @@ public class MetadataURL : XmlObject
                             OnlineResource.ToXElement(@namespace));
     }
 
+    /// <summary>
+    /// The MIME type of the metadata, such as 'text/xml'. It is 'png', which is not a MIME type, when the document does
+    /// not say it.
+    /// </summary>
     public string Format { get; set; }
 
+    /// <summary>
+    /// The standard that the metadata follows, such as 'ISO19115:2003' or 'FGDC:1998'.
+    /// </summary>
     public string Type { get; set; }
 
+    /// <summary>
+    /// The address. It is never null: when there is none, its <see cref="Wms.OnlineResource.Href"/> is null.
+    /// </summary>
     public OnlineResource OnlineResource
     {
         get => _onlineResourceField ??= new OnlineResource();
@@ -45,6 +68,7 @@ public class MetadataURL : XmlObject
 
     #region Overrides of XmlObject
 
+    /// <inheritdoc />
     public override void ReadXml(XmlReader reader)
     {
         var isEmptyElement = reader.IsEmptyElement;
@@ -58,6 +82,10 @@ public class MetadataURL : XmlObject
         }
     }
 
+    /// <summary>
+    /// Writes the format and the address. <see cref="Type"/> is not written.
+    /// </summary>
+    /// <param name="writer">The writer to write to.</param>
     public override void WriteXml(XmlWriter writer)
     {
         writer.WriteElementString("Format", Format);

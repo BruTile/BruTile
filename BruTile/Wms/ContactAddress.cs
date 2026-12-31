@@ -6,11 +6,20 @@ using System.Xml.Linq;
 
 namespace BruTile.Wms;
 
+/// <summary>
+/// The postal address of the contact for a WMS. A property is null when the document has no value for it.
+/// </summary>
 public class ContactAddress : XmlObject
 {
+    /// <summary>
+    /// Creates an empty object, to fill in yourself.
+    /// </summary>
     public ContactAddress()
     { }
 
+    /// <summary>
+    /// Reads the element 'ContactAddress' of a capabilities document.
+    /// </summary>
     public ContactAddress(XElement node, string @namespace)
     {
         var element = node.Element(XName.Get("AddressType", @namespace));
@@ -28,18 +37,39 @@ public class ContactAddress : XmlObject
         if (element != null) Country = element.Value;
     }
 
+    /// <summary>
+    /// The kind of address, such as 'postal'.
+    /// </summary>
     public string AddressType { get; set; }
 
+    /// <summary>
+    /// The street and number.
+    /// </summary>
     public string Address { get; set; }
 
+    /// <summary>
+    /// The city.
+    /// </summary>
     public string City { get; set; }
 
+    /// <summary>
+    /// The state or province.
+    /// </summary>
     public string StateOrProvince { get; set; }
 
+    /// <summary>
+    /// The postal code.
+    /// </summary>
     public string PostCode { get; set; }
 
+    /// <summary>
+    /// The country.
+    /// </summary>
     public string Country { get; set; }
 
+    /// <summary>
+    /// True when none of the properties has a value.
+    /// </summary>
     public bool IsEmpty =>
         string.IsNullOrEmpty(AddressType) & string.IsNullOrEmpty(Address) &
         string.IsNullOrEmpty(City) & string.IsNullOrEmpty(StateOrProvince) &
@@ -49,6 +79,7 @@ public class ContactAddress : XmlObject
 
     #region Overrides of XmlObject
 
+    /// <inheritdoc />
     public override void ReadXml(XmlReader reader)
     {
         if (CheckEmptyNode(reader, "ContactAddress"))
@@ -91,6 +122,7 @@ public class ContactAddress : XmlObject
         }
     }
 
+    /// <inheritdoc />
     public override void WriteXml(XmlWriter writer)
     {
         if (!string.IsNullOrEmpty(AddressType))
@@ -107,6 +139,7 @@ public class ContactAddress : XmlObject
             writer.WriteElementString("Country", Namespace, Country);
     }
 
+    /// <inheritdoc />
     public override XElement ToXElement(string @namespace)
     {
         var lst = new List<object>();

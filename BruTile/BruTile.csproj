@@ -8,8 +8,8 @@
 		<PackageTags>tiles tiling map maps gis geo osm openstreetmap wmts tms wms</PackageTags>
 		<PackageReadmeFile>README.md</PackageReadmeFile>
 		<!-- Ships the XML documentation comments in the NuGet package, so that editors and AI assistants show them.
-		     A public member without a comment gives warning CS1591, which fails the build. The folders that have
-		     no comments yet are excluded in .editorconfig. -->
+		     A public member without a comment gives warning CS1591, which fails the build. Only generated
+		     code is excluded, in .editorconfig. -->
 		<GenerateDocumentationFile>true</GenerateDocumentationFile>
 	</PropertyGroup>
 

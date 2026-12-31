@@ -6,8 +6,19 @@ using System.Xml.Linq;
 
 namespace BruTile.Wms;
 
+/// <summary>
+/// An extra dimension of a layer, such as the time or the elevation, with the values that you can ask for in a
+/// request.
+/// </summary>
 public class Dimension : XmlObject
 {
+    /// <summary>
+    /// Reads the element 'Dimension' of a capabilities document.
+    /// </summary>
+    /// <remarks>
+    /// WMS versions before 1.3.0 have the values in a separate element 'Extent', which is not read.
+    /// </remarks>
+    /// <exception cref="WmsParsingException">The document has no attribute 'name' or no attribute 'units'.</exception>
     public Dimension(XElement el)
     {
         var att = el.Attribute("name") ?? throw WmsParsingException.AttributeNotFound("name");
@@ -45,24 +56,56 @@ public class Dimension : XmlObject
         Value = el.Value;
     }
 
+    /// <summary>
+    /// The name of the dimension, such as 'time' or 'elevation'.
+    /// </summary>
     public string Name { get; set; }
 
+    /// <summary>
+    /// The units of the values, such as 'ISO8601' for a time or 'EPSG:5030' for an elevation.
+    /// </summary>
     public string Units { get; set; }
 
+    /// <summary>
+    /// The symbol of the units, such as 'm'. It is an empty string when the document has none.
+    /// </summary>
     public string UnitSymbol { get; set; }
 
+    /// <summary>
+    /// The value that the service uses when the request has none. It is an empty string when the document has none.
+    /// </summary>
     public string Default { get; set; }
 
+    /// <summary>
+    /// True when you can ask for more than one value in a request. It is null when the document does not say it.
+    /// </summary>
+    /// <remarks>
+    /// It is only true for the value '1' in the document. Any other value, also 'true', gives false. This also applies to
+    /// <see cref="NearestValue"/> and <see cref="Current"/>.
+    /// </remarks>
     public bool? MultipleValues { get; set; }
 
+    /// <summary>
+    /// True when the service takes the nearest value if there is no data for the value in the request. It is null when
+    /// the document does not say it.
+    /// </summary>
     public bool? NearestValue { get; set; }
 
+    /// <summary>
+    /// True when you can ask for the newest data with the value 'current'. This is for the time. It is null when the
+    /// document does not say it.
+    /// </summary>
     public bool? Current { get; set; }
 
+    /// <summary>
+    /// The values that you can ask for: one value, or a range with a step, such as '1990/2000/P1Y' for each year from
+    /// 1990 to 2000. BruTile does not interpret the text.
+    /// </summary>
     public string Value { get; set; }
 
     #region Overrides of XmlObject
 
+    /// <inheritdoc />
     public override void ReadXml(XmlReader reader)
     {
         Name = reader.GetAttribute("name");
@@ -85,6 +128,7 @@ public class Dimension : XmlObject
         }
     }
 
+    /// <inheritdoc />
     public override void WriteXml(XmlWriter writer)
     {
         writer.WriteAttributeString("name", Name);
@@ -102,6 +146,7 @@ public class Dimension : XmlObject
         writer.WriteValue(Value);
     }
 
+    /// <inheritdoc />
     public override XElement ToXElement(string @namespace)
     {
         var lst = new List<XAttribute>([new XAttribute(XName.Get("name"), Name), new XAttribute(XName.Get("units"), Units)]);

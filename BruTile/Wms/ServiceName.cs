@@ -2,8 +2,13 @@
 
 namespace BruTile.Wms;
 
+/// <summary>
+/// The kinds of service that a WMS capabilities document can describe.
+/// </summary>
 public enum ServiceName
 {
-    /// <remarks/>
+    /// <summary>
+    /// A Web Map Service.
+    /// </summary>
     WMS,
 }

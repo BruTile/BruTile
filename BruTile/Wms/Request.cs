@@ -6,6 +6,12 @@ using System.Xml.Linq;
 
 namespace BruTile.Wms;
 
+/// <summary>
+/// The requests that a WMS supports.
+/// </summary>
+/// <remarks>
+/// When the document does not have a request, the property is not null, but an object with empty lists.
+/// </remarks>
 public class Request : XmlObject
 {
     private OperationType _getCapabilitiesField;
@@ -16,9 +22,17 @@ public class Request : XmlObject
 
     private Dictionary<XName, OperationType> _extendedOperationField;
 
+    /// <summary>
+    /// Creates an empty object, to fill in yourself.
+    /// </summary>
     public Request()
     { }
 
+    /// <summary>
+    /// Reads the element 'Request' of a capabilities document.
+    /// </summary>
+    /// <exception cref="WmsParsingException">One of the requests has no 'Format' or no 'DCPType'.</exception>
+    /// <exception cref="System.ArgumentException">The document has two other requests with the same name.</exception>
     public Request(XElement node, string @namespace)
     {
         foreach (var element in node.Elements())
@@ -47,24 +61,37 @@ public class Request : XmlObject
             throw WmsParsingException.ElementNotFound("GetMap");
     }
 
+    /// <summary>
+    /// The request for the capabilities document.
+    /// </summary>
     public OperationType GetCapabilities
     {
         get => _getCapabilitiesField ??= new OperationType();
         set => _getCapabilitiesField = value;
     }
 
+    /// <summary>
+    /// The request for a map image. Its <see cref="OperationType.Format"/> has the image formats.
+    /// </summary>
     public OperationType GetMap
     {
         get => _getMapField ??= new OperationType();
         set => _getMapField = value;
     }
 
+    /// <summary>
+    /// The request for information about the features at a point. It is optional: the service does not support it when
+    /// <see cref="OperationType.DCPType"/> is empty.
+    /// </summary>
     public OperationType GetFeatureInfo
     {
         get => _getFeatureInfoField ??= new OperationType();
         set => _getFeatureInfoField = value;
     }
 
+    /// <summary>
+    /// The other requests, by the name of their element without a namespace, such as 'GetLegendGraphic'.
+    /// </summary>
     public Dictionary<XName, OperationType> ExtendedOperation
     {
         get => _extendedOperationField ??= [];
@@ -73,6 +100,7 @@ public class Request : XmlObject
 
     #region Overrides of XmlObject
 
+    /// <inheritdoc />
     public override void ReadXml(XmlReader reader)
     {
 
@@ -117,6 +145,7 @@ public class Request : XmlObject
         }
     }
 
+    /// <inheritdoc />
     public override void WriteXml(XmlWriter writer)
     {
         WriteXmlItem("GetCapabilities", Namespace, writer, GetCapabilities);
@@ -133,6 +162,10 @@ public class Request : XmlObject
         }
     }
 
+    /// <summary>
+    /// Not implemented.
+    /// </summary>
+    /// <exception cref="System.NotImplementedException">Always.</exception>
     public override XElement ToXElement(string @namespace)
     {
         throw new System.NotImplementedException();

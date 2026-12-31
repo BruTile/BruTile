@@ -8,6 +8,9 @@ using System.Xml.Linq;
 
 namespace BruTile.Wms;
 
+/// <summary>
+/// General information about a WMS.
+/// </summary>
 public class Service : XmlObject
 {
     private KeywordList _keywordListField;
@@ -15,17 +18,31 @@ public class Service : XmlObject
     private ContactInformation _contactInformationField;
 
     /// <summary>
-    /// ParseName - Many WMS' do not set the Name correctly, so a client may set to false to allow these slightly out of spec servers
+    /// True to require that the document has the name of the service, which is the default. Set it to false, before
+    /// reading, for a service that leaves the name out.
     /// </summary>
+    /// <remarks>
+    /// It is one setting for the whole program. The content of the name is not checked in either case.
+    /// </remarks>
     public static bool ParseName { get; set; }
     static Service()
     {
         ParseName = true;
     }
 
+    /// <summary>
+    /// Creates an object without a title.
+    /// </summary>
     public Service()
     { }
 
+    /// <summary>
+    /// Reads the element 'Service' of a capabilities document.
+    /// </summary>
+    /// <exception cref="WmsParsingException">The document has no 'Title', or no 'Name' while <see cref="ParseName"/> is
+    /// true.</exception>
+    /// <exception cref="WmsPropertyException">A limit is less than 1.</exception>
+    /// <exception cref="FormatException">A limit is not a number.</exception>
     public Service(XElement node, string @namespace)
     {
         XElement element;
@@ -85,16 +102,34 @@ public class Service : XmlObject
             MaxHeight = int.Parse(element.Value, NumberFormatInfo.InvariantInfo);
     }
 
+    /// <summary>
+    /// The title of the service, to show to people.
+    /// </summary>
     public string Title { get; set; }
 
+    /// <summary>
+    /// A longer description of the service. It is an empty string when the document has none.
+    /// </summary>
     public string Abstract { get; set; }
 
+    /// <summary>
+    /// What the use of the service costs, as free text. Many services use the word 'none'. It is an empty string when the
+    /// document does not say it.
+    /// </summary>
     public string Fees { get; set; }
 
+    /// <summary>
+    /// The conditions for using the service, as free text. Many services use the word 'none'. It is an empty string when
+    /// the document does not say it.
+    /// </summary>
     public string AccessConstraints { get; set; }
 
     private int? _layerLimit;
 
+    /// <summary>
+    /// The largest number of layers that you can ask for in one GetMap request, or null when the document gives no limit.
+    /// </summary>
+    /// <exception cref="WmsPropertyException">The value is less than 1.</exception>
     public int? LayerLimit
     {
         get => _layerLimit;
@@ -108,6 +143,10 @@ public class Service : XmlObject
 
     private int? _maxWidth;
 
+    /// <summary>
+    /// The largest width in pixels of the image of a GetMap request, or null when the document gives no limit.
+    /// </summary>
+    /// <exception cref="WmsPropertyException">The value is less than 1.</exception>
     public int? MaxWidth
     {
         get => _maxWidth;
@@ -121,6 +160,10 @@ public class Service : XmlObject
 
     private int? _maxHeight;
 
+    /// <summary>
+    /// The largest height in pixels of the image of a GetMap request, or null when the document gives no limit.
+    /// </summary>
+    /// <exception cref="WmsPropertyException">The value is less than 1.</exception>
     public int? MaxHeight
     {
         get => _maxHeight;
@@ -132,20 +175,35 @@ public class Service : XmlObject
         }
     }
 
+    /// <summary>
+    /// The kind of service. It is always <see cref="ServiceName.WMS"/>, whatever name the document has.
+    /// </summary>
     public ServiceName Name { get; set; }
 
+    /// <summary>
+    /// The keywords of the service, for searching. Never null.
+    /// </summary>
     public KeywordList KeywordList
     {
         get => _keywordListField ??= new KeywordList();
         set => _keywordListField = value;
     }
 
+    /// <summary>
+    /// The address of the website of the service. Never null.
+    /// </summary>
+    /// <remarks>
+    /// Do not use this for requests. The addresses for requests are in <see cref="Capability.Request"/>.
+    /// </remarks>
     public OnlineResource OnlineResource
     {
         get => _onlineResourceField ??= new OnlineResource();
         set => _onlineResourceField = value;
     }
 
+    /// <summary>
+    /// Whom to contact about the service. Never null.
+    /// </summary>
     public ContactInformation ContactInformation
     {
         get => _contactInformationField ??= new ContactInformation();
@@ -154,6 +212,13 @@ public class Service : XmlObject
 
     #region Overrides of XmlObject
 
+    /// <summary>
+    /// Reads the service from XML.
+    /// </summary>
+    /// <remarks>
+    /// This does not work at the moment. It throws an exception for every document.
+    /// </remarks>
+    /// <exception cref="XmlException">Always.</exception>
     public override void ReadXml(XmlReader reader)
     {
         if (CheckEmptyNode(reader, string.Empty))
@@ -216,6 +281,7 @@ public class Service : XmlObject
         }
     }
 
+    /// <inheritdoc />
     public override void WriteXml(XmlWriter writer)
     {
         writer.WriteElementString("Name", Namespace, Name.ToString());
@@ -254,6 +320,10 @@ public class Service : XmlObject
             writer.WriteElementString("MaxHeight", Namespace, MaxHeight.Value.ToString());
     }
 
+    /// <summary>
+    /// Not implemented.
+    /// </summary>
+    /// <exception cref="NotImplementedException">Always.</exception>
     public override XElement ToXElement(string @namespace)
     {
         throw new NotImplementedException();

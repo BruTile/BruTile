@@ -7,13 +7,22 @@ using System.Xml.Linq;
 
 namespace BruTile.Wms;
 
+/// <summary>
+/// The keywords of a service or a layer, for searching.
+/// </summary>
 public class KeywordList : XmlObject
 {
     private List<Keyword> _keywordField;
 
+    /// <summary>
+    /// Creates an empty list.
+    /// </summary>
     public KeywordList()
     { }
 
+    /// <summary>
+    /// Reads the element 'KeywordList' of a capabilities document.
+    /// </summary>
     public KeywordList(XElement node, string @namespace)
     {
         foreach (var element in node.Elements(XName.Get("Keyword", @namespace)))
@@ -22,6 +31,9 @@ public class KeywordList : XmlObject
         }
     }
 
+    /// <summary>
+    /// The keywords. The list is empty when there are none.
+    /// </summary>
     public List<Keyword> Keyword
     {
         get => _keywordField ??= [];
@@ -30,6 +42,7 @@ public class KeywordList : XmlObject
 
     #region Overrides of XmlObject
 
+    /// <inheritdoc />
     public override void ReadXml(XmlReader reader)
     {
         Keyword.Clear();
@@ -59,6 +72,7 @@ public class KeywordList : XmlObject
         reader.Skip();
     }
 
+    /// <inheritdoc />
     public override void WriteXml(XmlWriter writer)
     {
         foreach (var keyword in Keyword)
@@ -69,6 +83,7 @@ public class KeywordList : XmlObject
         }
     }
 
+    /// <inheritdoc />
     public override XElement ToXElement(string @namespace)
     {
         var elements = Keyword.Select(keyword => keyword.ToXElement(@namespace)).ToList();

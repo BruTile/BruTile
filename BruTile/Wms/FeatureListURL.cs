@@ -5,13 +5,23 @@ using System.Xml.Linq;
 
 namespace BruTile.Wms;
 
+/// <summary>
+/// A link to a list of the features in a layer.
+/// </summary>
 public class FeatureListURL : XmlObject
 {
     private OnlineResource _onlineResourceField;
 
+    /// <summary>
+    /// Creates an empty object, to fill in yourself.
+    /// </summary>
     public FeatureListURL()
     { }
 
+    /// <summary>
+    /// Reads the element 'FeatureListURL' of a capabilities document.
+    /// </summary>
+    /// <exception cref="WmsParsingException">The document has no 'Format' or no 'OnlineResource'.</exception>
     public FeatureListURL(XElement node, string ns)
     {
         var element = node.Element(XName.Get("Format", ns)) ?? throw WmsParsingException.ElementNotFound("Format");
@@ -23,8 +33,14 @@ public class FeatureListURL : XmlObject
         OnlineResource = new OnlineResource(element);
     }
 
+    /// <summary>
+    /// The MIME type of the list.
+    /// </summary>
     public string Format { get; set; }
 
+    /// <summary>
+    /// The address. It is never null: when there is none, its <see cref="Wms.OnlineResource.Href"/> is null.
+    /// </summary>
     public OnlineResource OnlineResource
     {
         get => _onlineResourceField ??= new OnlineResource();
@@ -33,6 +49,7 @@ public class FeatureListURL : XmlObject
 
     #region Overrides of XmlObject
 
+    /// <inheritdoc />
     public override void ReadXml(XmlReader reader)
     {
         reader.MoveToContent();
@@ -63,6 +80,7 @@ public class FeatureListURL : XmlObject
         }
     }
 
+    /// <inheritdoc />
     public override void WriteXml(XmlWriter writer)
     {
         writer.WriteElementString("Format", Namespace, Format);
@@ -71,6 +89,9 @@ public class FeatureListURL : XmlObject
         writer.WriteEndElement();
     }
 
+    /// <summary>
+    /// Creates the XML element of this object. Its name is 'DataURL' and not 'FeatureListURL'.
+    /// </summary>
     public override XElement ToXElement(string @namespace)
     {
         return new XElement(XName.Get("DataURL", @namespace),

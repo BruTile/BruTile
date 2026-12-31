@@ -6,13 +6,23 @@ using System.Xml.Linq;
 
 namespace BruTile.Wms;
 
+/// <summary>
+/// A link to an image with the legend of a style.
+/// </summary>
 public class LegendURL : XmlObject
 {
     private OnlineResource _onlineResourceField;
 
+    /// <summary>
+    /// Creates an empty object, to fill in yourself.
+    /// </summary>
     public LegendURL()
     { }
 
+    /// <summary>
+    /// Reads the element 'LegendURL' of a capabilities document.
+    /// </summary>
+    /// <exception cref="System.FormatException">The width or the height is not a number.</exception>
     public LegendURL(XElement node, string ns)
     {
         var widthAttribute = node.Attribute(XName.Get("width"));
@@ -31,6 +41,7 @@ public class LegendURL : XmlObject
             OnlineResource = new OnlineResource(element);
     }
 
+    /// <inheritdoc />
     public override XElement ToXElement(string @namespace)
     {
         return new XElement(XName.Get("LegendURL", @namespace),
@@ -40,12 +51,25 @@ public class LegendURL : XmlObject
                             OnlineResource.ToXElement(@namespace));
     }
 
+    /// <summary>
+    /// The MIME type of the image, such as 'image/png'. It is 'png', which is not a MIME type, when the document does not
+    /// say it.
+    /// </summary>
     public string Format { get; set; }
 
+    /// <summary>
+    /// The width of the image in pixels, or 0 when the document does not say it.
+    /// </summary>
     public int Width { get; set; }
 
+    /// <summary>
+    /// The height of the image in pixels, or 0 when the document does not say it.
+    /// </summary>
     public int Height { get; set; }
 
+    /// <summary>
+    /// The address. It is never null: when there is none, its <see cref="Wms.OnlineResource.Href"/> is null.
+    /// </summary>
     public OnlineResource OnlineResource
     {
         get => _onlineResourceField ??= new OnlineResource();
@@ -54,6 +78,7 @@ public class LegendURL : XmlObject
 
     #region Overrides of XmlObject
 
+    /// <inheritdoc />
     public override void ReadXml(XmlReader reader)
     {
         reader.MoveToContent();
@@ -73,6 +98,7 @@ public class LegendURL : XmlObject
         }
     }
 
+    /// <inheritdoc />
     public override void WriteXml(XmlWriter writer)
     {
         writer.WriteAttributeString("width", Width.ToString(NumberFormatInfo.InvariantInfo));
