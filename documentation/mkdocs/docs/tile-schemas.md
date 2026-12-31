@@ -59,7 +59,7 @@ Good to know:
 - **Tiles reach outside the view.** You get whole tiles, so the first row starts 2.8 pixels above the view.
 - **Outside the extent of the schema there are no tiles.** The result is then empty.
 - **Be careful when the lowest level is not 0.** When the view is zoomed out further than the lowest level, BruTile still uses that level. If that is level 10, a view of the whole world gives 1024 × 1024 tiles.
-- To choose the level yourself, use the overload of `GetTileInfos` that takes a level.
+- **Mind the type of the second argument.** An `int` is a zoom level, a `double` is a resolution. So `GetTileInfos(view, 2)` gives level 2, and `GetTileInfos(view, 2.0)` gives the level for 2 map units per pixel.
 
 ## The direction of the rows
 

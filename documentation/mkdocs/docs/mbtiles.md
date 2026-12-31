@@ -62,6 +62,10 @@ When you do not pass a schema, BruTile creates a `GlobalSphericalMercator` from 
 
 When you pass a schema, these values in the file are ignored. Do this when the metadata of the file is missing or wrong, or when the tiles are in another coordinate system.
 
+- **No `metadata` table at all:** pass both `schema` and `type`. Otherwise the constructor throws a `SQLiteException`.
+- **Known problem with `bounds`:** with a latitude of -90 or 90, `GetTileInfos` returns nothing. Pass a schema then.
+- **`bounds` that are not in degrees:** values outside ±180 and ±90 are used as they are, as EPSG:3857.
+
 ## The row direction
 
 In an MBTiles file row 0 is at the bottom, which is `YAxis.TMS`. The schema that BruTile creates has this direction, so the tiles of `GetTileInfos` are right.
@@ -73,9 +77,9 @@ It goes wrong, with [north and south swapped](tile-schemas.md#north-and-south-ar
 
 ## The format of the tiles
 
-`Schema.Format` tells what kind of data the tiles are: the name of a value of `MbTilesFormat`, which has PNG, JPEG, WebP and PBF (vector tiles). It is `Png` when the file gives no format, or one that BruTile does not know.
+`Schema.Format` tells what kind of data the tiles are. It is one of the texts `Png`, `Jpg`, `Webp` or `Pbf` (vector tiles). It is `Png` when the file gives no format, or one that BruTile does not know.
 
-BruTile returns the data as it is in the file. It does not decode images or vector tiles, and it does not decompress them.
+BruTile returns the data as it is in the file. It does not decode images or vector tiles, and it does not decompress them. Vector tiles in MBTiles files are usually compressed with gzip, so decompress those yourself.
 
 ## Options of the constructor
 
@@ -94,14 +98,20 @@ Both `determine...` options are off by default, because they read the `tiles` ta
 
 ## The file stays open
 
-After the first `GetTileAsync` the connection to the file stays open, and `MbTilesTileSource` has no `Dispose`. On Windows you can not delete or replace the file then. `SQLiteAsyncConnection.ResetPool()` closes it. That is a method of sqlite-net-pcl, and it closes all files that are open through `SQLiteAsyncConnection`, not only this one.
+After the first `GetTileAsync` the connection to the file stays open, and `MbTilesTileSource` has no `Dispose`. On Windows you can not delete or replace the file then. To close it, use sqlite-net-pcl with the same connection string:
+
+```c#
+--8<-- "Samples/BruTile.Samples.Concepts/MbTilesSample.cs:close"
+```
+
+This closes only this file. The next `GetTileAsync` opens it again.
 
 ## Osmdroid files
 
 [Osmdroid](https://github.com/osmdroid/osmdroid), a map library for Android, has its own sqlite format for tiles. The package BruTile.Osmdroid reads it, with `OsmdroidTilesTileSource`. It works like `MbTilesTileSource`, with these differences:
 
 - The file has no metadata. The extent is the whole world, and the format is found by looking at the first tile.
-- Pass the zoom levels with the `zoomLevels` argument when you know them. Without it they are calculated from all tiles in the file, which can take long.
+- **Always pass the `zoomLevels` argument.** Without it the constructor reads the keys of all tiles to find the range of tiles per level, which is slow. Because of a bug, `GetTileAsync` can then return null for tiles that are in the file.
 
 See the [readme of the package](https://github.com/BruTile/BruTile/blob/main/BruTile.Osmdroid/README.md) for an example.
 
