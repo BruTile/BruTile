@@ -14,6 +14,8 @@ A cache keeps tiles, so that your application does not request the same tile aga
 
 `FileCache`, `MemoryCache<T>` and `NullCache` are in the namespace `BruTile.Cache`, and `FileTileSource` is in `BruTile.FileSystem`.
 
+Do not call `Remove` on the default `NullCache`. It throws a `NotImplementedException`.
+
 ## Keep tiles on disk
 
 Pass a `FileCache` to the `persistentCache` argument:
@@ -45,7 +47,7 @@ A cache knows a tile only by its column, row and zoom level. It does not know wh
 - **Files:** a tile is stored as `{directory}/{level}/{column}/{row}.{format}`. `GetFileName` gives the path. The folder is created when it does not exist.
 - **Expiry:** without the `cacheExpireTime` argument tiles never expire. With it, a tile that was stored longer ago is not returned anymore. `HttpTileSource` then requests it again and replaces the file.
 - **HTTP headers:** the expiry time of the service, such as in `Cache-Control`, is not used. Read in the terms of the service how long you may or must keep tiles.
-- **Size:** there is no limit, and expired files are not deleted. The folder only grows, so clean it up yourself if that is a problem.
+- **Size:** there is no limit, and expired files are not deleted. The folder only grows. If that is a problem, delete the files yourself, because `Remove` does not delete a tile that has expired.
 - **Existing tiles:** `Add` does not replace a tile that is in the cache and has not expired. Call `Remove` first.
 - **Threads:** you can use one `FileCache` from several threads. The lock belongs to the object, so it does not protect against a second `FileCache` or another process that uses the same folder.
 - **Same tile twice at the same time:** when two calls ask for a tile that is not in the cache yet, both can send a request.
@@ -74,9 +76,9 @@ For a lot of tiles in one file, see [MBTiles](mbtiles.md).
 
 `T` can be any type. A map that draws tiles can store decoded images, instead of the `byte[]` of the file.
 
-- **Size:** when there are more than `maxTiles`, the least recently used tiles are removed until `minTiles` are left. The limits count tiles, not bytes. The defaults are 50 and 100.
+- **Size:** when there are more than `maxTiles`, the least recently used tiles are removed until `minTiles` are left. The limits count tiles, not bytes. The defaults are `minTiles` 50 and `maxTiles` 100.
 - **Tiles to keep:** pass `keepTileInMemory` to protect tiles, for example those in view. When many tiles are protected, the cache can stay larger than `minTiles`, or even `maxTiles`.
-- **Dispose:** a tile that is removed is disposed when it is an `IDisposable`. So do not use a tile anymore after the cache removed it.
+- **Dispose:** a tile is disposed, when it is an `IDisposable`, if you call `Remove` or if the size limit removes it. So do not use a tile anymore after that. `Clear`, `Dispose` and an `Add` that replaces a tile do not dispose the tiles. Dispose them yourself.
 - **Expiry:** tiles do not expire.
 - **Threads:** you can call `Add`, `Find`, `Remove` and `Clear` from several threads.
 

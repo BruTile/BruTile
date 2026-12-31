@@ -1,6 +1,7 @@
 ﻿// Copyright (c) BruTile developers team. All rights reserved. See License.txt in the project root for license information.
 
 using System;
+using System.IO;
 using System.Threading.Tasks;
 using BruTile.MbTiles;
 using SQLite;
@@ -42,5 +43,14 @@ internal static class MbTilesSample
             determineTileRangeFromTilesTable: true);
         // --8<-- [end:options]
         Console.WriteLine($"Levels in the tiles table: {tileSourceFromTiles.Schema.Resolutions.Count}");
+
+        // --8<-- [start:close]
+        var connectionString = new SQLiteConnectionString("Resources/world.mbtiles", false);
+        await new SQLiteAsyncConnection(connectionString).CloseAsync();
+        // --8<-- [end:close]
+
+        // Throws when the file is still open
+        using (File.Open("Resources/world.mbtiles", FileMode.Open, FileAccess.Read, FileShare.None))
+            Console.WriteLine("The file is closed");
     }
 }
