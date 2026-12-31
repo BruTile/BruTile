@@ -25,12 +25,45 @@
 - For a change in the documentation run `mkdocs build --strict -f documentation/mkdocs/mkdocs.yml`.
 - Say what you did not validate. BruTile supplies no API keys, so a tile source that needs a key is normally not tested with a real one.
 
+## Keeping related things in sync
+
+A change in one place often needs a change in another: the code, its XML comment, the documentation site, a package readme. **Prefer a check that the build runs over a rule that someone has to remember.** When two things have to stay equal, try these in order:
+
+1. **Derive one from the other**, so that there is nothing to keep equal. The documentation site includes its code from the samples when it is built.
+2. **Add a check that fails when they differ**: a test, a compiler warning that is an error, or a step in a workflow.
+3. **Add a row to the table below**, only when neither of the first two is possible.
+
+When you find something that was forgotten, do not only fix it. Say which of the three would have prevented it, and propose that.
+
+### What the build already checks
+
+| Check | What it guards |
+|---|---|
+| Warnings are errors | Compiler and analyzer warnings, and warnings of packing the NuGet packages |
+| `dotnet format --verify-no-changes` in the Build workflow | The code style of `.editorconfig` |
+| `mkdocs build --strict` | Links between documentation pages, and the code sections that a page includes from a sample |
+| `PackageReadmeTests` | The code in the readme of `BruTile` and `BruTile.MbTiles` is in `Samples/BruTile.GettingStarted/Program.cs` |
+| `Scripts/CheckRelease.ps1` in the Release workflow | Every merged pull request has exactly one `PR type:` label |
+
+### What is not checked yet
+
+Look only at the rows that match what you change.
+
+| When you change | Also look at |
+|---|---|
+| A public type or member: added, changed or removed | Its XML comment. The documentation page that covers it. The readme of its package, when the readme shows it. A breaking change needs a warning on top of the release notes. |
+| `KnownTileSource` or `KnownTileSources` | `documentation/mkdocs/docs/predefined-tile-sources.md`. `KnownTileSources.RequiresApiKey`. The list of samples in `Samples/BruTile.Demo`. |
+| `Samples/BruTile.GettingStarted/Program.cs` | The names of the sections that `getting-started.md` includes, and the readmes of the packages, which copy its code. The checks above fail when these differ. |
+| A documentation page: added, renamed or removed | `nav` in `documentation/mkdocs/mkdocs.yml`. `documentation/mkdocs/docs/llms.txt`, the index of the site for AI assistants. Links to the page in `README.md` and in the readmes of the packages. |
+| A package reference or a target framework | "Supported .NET versions" in `README.md` and in the documentation. "Good to know" in the readme of the package. A change that users notice needs a warning on top of the release notes. |
+| A new project that is published as a NuGet package | A `README.md` in its project folder with `PackageReadmeFile` set, a description and tags. The tables in `README.md`. A test case in `PackageReadmeTests`, when its readme has code from a sample. |
+| A workflow or the release process | `documentation/mkdocs/docs/releasing.md` and `.agents/skills/create-release/SKILL.md`. |
+| A skill under `.agents/skills/` | Its pointer stub under `.claude/skills/`, which repeats the name and the description. |
+
 ## Documentation
 
 - The main reader of the documentation is an AI assistant that uses BruTile for its user. Put an explanation in the XML comment of the API first, because that ships in the NuGet package, and then in the documentation site.
 - Write an XML comment once, on the interface or base member, and use `/// <inheritdoc />` on the members that implement it.
-- Each NuGet package has a `README.md` in its project folder, which nuget.org shows. A test keeps its code equal to `Samples/BruTile.GettingStarted/Program.cs`, so change the sample first.
-- `documentation/mkdocs/docs/llms.txt` is the index of the documentation site for AI assistants. Add a page there when you add one to the site.
 
 ## Working agreement
 
