@@ -5,7 +5,8 @@ using System;
 namespace BruTile.Wmts;
 
 /// <summary>
-/// A class that provides axis orders for EPSG coordinate reference systems with an identifier less that 32787
+/// Looks up which axis comes first in the definition of a coordinate system: x or y. <see cref="WmtsCapabilitiesParser"/>
+/// uses it to read the coordinates in a WMTS capabilities document.
 /// </summary>
 public class CrsAxisOrderRegistry
 {
@@ -4113,10 +4114,14 @@ public class CrsAxisOrderRegistry
     ];
 
     /// <summary>
-    /// Gets the axis order for *all* EPSG defined coordinate reference systems with an srid less than 32768
+    /// Gets the order of the axes of a coordinate system.
     /// </summary>
-    /// <param name="identifier">The identifier</param>
-    /// <returns>The axis order</returns>
+    /// <param name="identifier">The coordinate system.</param>
+    /// <returns>Two numbers: the position of x and the position of y in a coordinate. It is [0, 1] when x comes first and [1, 0]
+    /// when y comes first, as in EPSG:4326. It is [0, 1] when the authority is not EPSG or the code is higher than
+    /// 32767.</returns>
+    /// <exception cref="ArgumentException">The authority is EPSG and the identifier is a negative number.</exception>
+    /// <exception cref="FormatException">The authority is EPSG and the identifier is not a number.</exception>
     public int[] this[CrsIdentifier identifier]
     {
         get

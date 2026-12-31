@@ -12,8 +12,27 @@ using BruTile.Wms;
 
 namespace BruTile.Wmsc;
 
+/// <summary>
+/// Creates tile sources from the capabilities document of a WMS-C service: a WMS service that tells in its capabilities, in
+/// the 'VendorSpecificCapabilities' element, which tiles it has.
+/// </summary>
+/// <remarks>
+/// An ordinary WMS service does not have that element and can not be read with this class. To request tiles from it, use a
+/// <see cref="WmscUrlBuilder"/> with a tile schema of your own.
+/// <para>
+/// Each tile source has the zoom levels of its tile set in the order of the document, from 0. The rows are numbered upwards
+/// (<see cref="YAxis.TMS"/>). The name of a tile source is empty. The names of its layers are in
+/// <see cref="ITileSchema.Name"/> of its schema.
+/// </para>
+/// </remarks>
 public static class WmscCapabilitiesParser
 {
+    /// <summary>
+    /// Downloads the capabilities document of a WMS-C service and creates the tile sources.
+    /// </summary>
+    /// <param name="uri">The address of the service.</param>
+    /// <returns>A tile source for each tile set in the document.</returns>
+    /// <exception cref="WmsParsingException">The document has no 'VendorSpecificCapabilities' element.</exception>
     public static async Task<IEnumerable<HttpTileSource>> Parse(Uri uri)
     {
         var wmsCapabilities = await WmsCapabilities.CreateAsync(uri);
@@ -26,6 +45,13 @@ public static class WmscCapabilitiesParser
             (XElement)vsc, cap.Request.GetCapabilities.DCPType[0].Http.Get.OnlineResource);
     }
 
+    /// <summary>
+    /// Creates the tile sources from the capabilities document of a WMS-C service.
+    /// </summary>
+    /// <param name="document">The capabilities document.</param>
+    /// <returns>A tile source for each tile set in the document.</returns>
+    /// <exception cref="System.Exception">The document has no 'VendorSpecificCapabilities' element, so this is probably an ordinary
+    /// WMS service.</exception>
     public static IEnumerable<HttpTileSource> Parse(XDocument document)
     {
         var wmsCapabilities = new WmsCapabilities(document);

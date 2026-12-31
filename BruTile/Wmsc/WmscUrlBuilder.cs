@@ -9,6 +9,23 @@ using BruTile.Web;
 
 namespace BruTile.Wmsc;
 
+/// <summary>
+/// Creates the URL of a tile as a GetMap request to a WMS service, for the area of that tile. It works for a WMS-C service and
+/// also to get tiles from an ordinary WMS service.
+/// </summary>
+/// <remarks>
+/// The BBOX in the URL always has x first, also for WMS version 1.3.0. That version asks for y first for some coordinate
+/// systems, such as EPSG:4326. For those use version 1.1.1.
+/// </remarks>
+/// <param name="baseUrl">The address of the service. It can have a query.</param>
+/// <param name="schema">The tile schema. Its <see cref="ITileSchema.Srs"/>, <see cref="ITileSchema.Format"/> and tile size are
+/// part of the URL, so the format has to be a MIME type such as 'image/png'.</param>
+/// <param name="layers">The names of the layers to draw in the tiles.</param>
+/// <param name="styles">The names of the styles of the layers. When it is null or empty the URL has no STYLES.</param>
+/// <param name="customParameters">Names and values to add to the query of each URL, for example TRANSPARENT and TRUE. They are
+/// added as they are, so encode special characters yourself.</param>
+/// <param name="version">The WMS version, for example '1.1.1'. From 1.3.0 the URL has CRS instead of SRS. When it is null or
+/// empty the URL has no VERSION.</param>
 public class WmscUrlBuilder(Uri baseUrl, ITileSchema schema, IEnumerable<string> layers, IEnumerable<string>? styles = null,
     IDictionary<string, string>? customParameters = null, string? version = null) : IUrlBuilder
 {
@@ -19,16 +36,24 @@ public class WmscUrlBuilder(Uri baseUrl, ITileSchema schema, IEnumerable<string>
     private readonly List<string>? _styles = styles?.ToList();
     private readonly string? _version = version;
 
+    /// <summary>
+    /// Creates the URL builder with the address of the service as text.
+    /// </summary>
+    /// <param name="baseUrl">The address of the service. It can have a query.</param>
+    /// <param name="schema">The tile schema. Its <see cref="ITileSchema.Srs"/>, <see cref="ITileSchema.Format"/> and tile size are
+    /// part of the URL, so the format has to be a MIME type such as 'image/png'.</param>
+    /// <param name="layers">The names of the layers to draw in the tiles.</param>
+    /// <param name="styles">The names of the styles of the layers. When it is null or empty the URL has no STYLES.</param>
+    /// <param name="customParameters">Names and values to add to the query of each URL, for example TRANSPARENT and TRUE. They are
+    /// added as they are, so encode special characters yourself.</param>
+    /// <param name="version">The WMS version, for example '1.1.1'. From 1.3.0 the URL has CRS instead of SRS. When it is null or
+    /// empty the URL has no VERSION.</param>
     public WmscUrlBuilder(string baseUrl, ITileSchema schema, IEnumerable<string> layers, IEnumerable<string>? styles = null,
         IDictionary<string, string>? customParameters = null, string? version = null) :
         this(new Uri(baseUrl), schema, layers, styles, customParameters, version)
     { }
 
-    /// <summary>
-    /// Generates a URI at which to get the data for a tile.
-    /// </summary>
-    /// <param name="info">Information about a tile.</param>
-    /// <returns>The URI at which to get the data for the specified tile.</returns>
+    /// <inheritdoc />
     public Uri GetUrl(TileInfo info)
     {
         var url = new StringBuilder(_baseUrl.AbsoluteUri);
@@ -70,6 +95,18 @@ public class WmscUrlBuilder(Uri baseUrl, ITileSchema schema, IEnumerable<string>
     }
 }
 
+/// <summary>
+/// The old name of <see cref="WmscUrlBuilder"/>. Use that instead.
+/// </summary>
+/// <param name="baseUrl">The address of the service. It can have a query.</param>
+/// <param name="schema">The tile schema. Its <see cref="ITileSchema.Srs"/>, <see cref="ITileSchema.Format"/> and tile size are
+/// part of the URL, so the format has to be a MIME type such as 'image/png'.</param>
+/// <param name="layers">The names of the layers to draw in the tiles.</param>
+/// <param name="styles">The names of the styles of the layers. When it is null or empty the URL has no STYLES.</param>
+/// <param name="customParameters">Names and values to add to the query of each URL, for example TRANSPARENT and TRUE. They are
+/// added as they are, so encode special characters yourself.</param>
+/// <param name="version">The WMS version, for example '1.1.1'. From 1.3.0 the URL has CRS instead of SRS. When it is null or
+/// empty the URL has no VERSION.</param>
 [Obsolete("Use WmscUrlBuilder instead.")]
 public class WmscRequest(Uri baseUrl, ITileSchema schema, IEnumerable<string> layers, IEnumerable<string>? styles = null,
        IDictionary<string, string>? customParameters = null, string? version = null) :

@@ -15,27 +15,33 @@ using BruTile.Wmts.Generated;
 namespace BruTile.Wmts;
 
 /// <summary>
-/// An enumeration of possibilities of how to interpret the axis order in &lt;ows:BoundingBox&gt; definitions
+/// Tells which number comes first in the corners of a bounding box in a WMTS capabilities document. Servers do not agree on
+/// this for coordinate systems such as EPSG:4326, which has the latitude first.
 /// </summary>
 public enum BoundingBoxAxisOrderInterpretation
 {
     /// <summary>
-    /// Natural, first x, then y
+    /// First x (longitude), then y (latitude), for all coordinate systems.
     /// </summary>
     Natural,
 
     /// <summary>
-    /// As defined in the definition of the coordinate reference system
+    /// The order that the definition of the coordinate system gives. BruTile looks it up with
+    /// <see cref="CrsAxisOrderRegistry"/>.
     /// </summary>
     CRS,
 
     /// <summary>
-    /// Geographic, first y (latitude), then x (longitude)
+    /// First y (latitude), then x (longitude), for all coordinate systems.
     /// </summary>
     Geographic
 
 }
 
+/// <summary>
+/// Creates tile sources from the capabilities document of a WMTS service, the XML document that describes the layers of the
+/// service and how they are divided into tiles.
+/// </summary>
 public class WmtsCapabilitiesParser
 {
     /// <summary>
@@ -45,12 +51,28 @@ public class WmtsCapabilitiesParser
     private const double ScaleHint = 0.00028;
 
     /// <summary>
-    /// Method to parse WMTS tile sources from a stream
+    /// Creates the tile sources from a WMTS capabilities document. You get a tile source for each combination of a layer, a tile
+    /// matrix set, a style and an image format, so one layer can give several.
     /// </summary>
-    /// <param name="source">The source stream</param>
-    /// <param name="axisOrder">The way how axis order should be interpreted for &lt;ows:BoundingBox&gt;es</param>
-    /// <param name="configureHttpRequestMessage">Adds headers to the tile requests of the tile sources, like a 'User-Agent' or 'Referer'.</param>
-    /// <returns>An enumeration of tile sources</returns>
+    /// <remarks>
+    /// The name of a tile source is the title of the layer, which is empty when the document has no title. The schema is a
+    /// <see cref="WmtsTileSchema"/>. Use its <see cref="WmtsTileSchema.Layer"/>, <see cref="WmtsTileSchema.TileMatrixSet"/>,
+    /// <see cref="WmtsTileSchema.Style"/> and <see cref="WmtsTileSchema.Format"/> to choose the tile source that you need.
+    /// <para>
+    /// A layer without a style and a format that is not an image are left out. The tile sources have no attribution and no
+    /// cache. You can set <see cref="HttpTileSource.Attribution"/> and <see cref="HttpTileSource.PersistentCache"/> yourself.
+    /// </para>
+    /// </remarks>
+    /// <param name="source">The content of the capabilities document. It is closed after reading. BruTile does not download the
+    /// document for you.</param>
+    /// <param name="axisOrder">The order of the numbers in the bounding box of a tile matrix set. Try another value when
+    /// <see cref="ITileSchema.Extent"/> of the schema has x and y swapped. It has no influence on the origin of the tiles, for
+    /// which the order of the coordinate system is always used.</param>
+    /// <param name="configureHttpRequestMessage">Is called for each tile request before it is sent. Use it to add headers that the
+    /// service needs, such as 'User-Agent' or 'Referer'.</param>
+    /// <returns>The tile sources.</returns>
+    /// <exception cref="InvalidOperationException">The document is not a WMTS capabilities document, or a layer uses a tile matrix
+    /// set that is not in the document or of which the coordinate system is not recognized.</exception>
     public static List<HttpTileSource> Parse(Stream source,
         BoundingBoxAxisOrderInterpretation axisOrder = BoundingBoxAxisOrderInterpretation.Natural,
         Action<HttpRequestMessage>? configureHttpRequestMessage = null)

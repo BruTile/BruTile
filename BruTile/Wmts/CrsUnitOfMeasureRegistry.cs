@@ -6,7 +6,7 @@ using System.IO;
 namespace BruTile.Wmts;
 
 /// <summary>
-/// A unit of measure
+/// The unit of the coordinates of a coordinate system, for example meter, foot or degree.
 /// </summary>
 public readonly struct UnitOfMeasure : IEquatable<UnitOfMeasure>
 {
@@ -24,46 +24,65 @@ public readonly struct UnitOfMeasure : IEquatable<UnitOfMeasure>
     }
 
     /// <summary>
-    /// Gets a value indicating the name of the unit of measure
+    /// The English name of the unit, for example 'metre' or 'US survey foot'.
     /// </summary>
     public string Name { get; }
 
     /// <summary>
-    /// Gets a scale value to transform this Unit of measure to <see cref="ToMeter"/>
+    /// The length of one unit in meters: multiply a value in this unit by it to get meters. For an angle, such as a degree, it is
+    /// the length along the equator, about 111319.49 meters for a degree.
     /// </summary>
     public double ToMeter => _toMeter;
 
     /// <summary>
-    /// Function to check for equality 
+    /// Tells if another unit has the same length in meters. The name is not compared.
     /// </summary>
-    /// <param name="other">Another unit of measure</param>
-    /// <returns><c>true</c> if <see cref="ToMeter"/>s are equal</returns>
+    /// <param name="other">The unit to compare with.</param>
+    /// <returns>True if <see cref="ToMeter"/> is equal.</returns>
     public bool Equals(UnitOfMeasure other)
     {
         return Math.Abs(_toMeter - other.ToMeter) < double.Epsilon;
     }
 
+    /// <inheritdoc />
     public override bool Equals(object? obj)
     {
         return obj is UnitOfMeasure unitOfMeasure && Equals(unitOfMeasure);
     }
 
+    /// <inheritdoc />
     public override int GetHashCode()
     {
         return HashCode.Combine(Name, ToMeter);
     }
 
+    /// <summary>
+    /// Tells if two units have the same length in meters. The names are not compared.
+    /// </summary>
+    /// <param name="left">The first unit.</param>
+    /// <param name="right">The second unit.</param>
+    /// <returns>True if they are equal.</returns>
     public static bool operator ==(UnitOfMeasure left, UnitOfMeasure right)
     {
         return left.Equals(right);
     }
 
+    /// <summary>
+    /// Tells if two units differ in their length in meters. The names are not compared.
+    /// </summary>
+    /// <param name="left">The first unit.</param>
+    /// <param name="right">The second unit.</param>
+    /// <returns>True if they are not equal.</returns>
     public static bool operator !=(UnitOfMeasure left, UnitOfMeasure right)
     {
         return !(left == right);
     }
 }
 
+/// <summary>
+/// Looks up the unit of a coordinate system. <see cref="WmtsCapabilitiesParser"/> uses it to calculate the units per pixel
+/// from the scale in a WMTS capabilities document.
+/// </summary>
 public class CrsUnitOfMeasureRegistry
 {
     private static readonly Dictionary<int, UnitOfMeasure> Registry;
@@ -5211,8 +5230,21 @@ public class CrsUnitOfMeasureRegistry
         };
     }
 
+    /// <summary>
+    /// Gets a unit by its EPSG code. This is the code of the unit, such as 9001 for meter, not of a coordinate system.
+    /// </summary>
+    /// <param name="index">The EPSG code of the unit.</param>
+    /// <returns>The unit.</returns>
+    /// <exception cref="KeyNotFoundException">There is no unit with this code.</exception>
     public UnitOfMeasure this[int index] => Registry[index];
 
+    /// <summary>
+    /// Gets the unit of a coordinate system.
+    /// </summary>
+    /// <param name="identifier">The coordinate system.</param>
+    /// <returns>The unit. It is meter when the coordinate system is not known, so for an unknown system in degrees it is
+    /// wrong.</returns>
+    /// <exception cref="FormatException">The authority is EPSG and the identifier is not a number.</exception>
     public UnitOfMeasure this[CrsIdentifier identifier]
     {
         get

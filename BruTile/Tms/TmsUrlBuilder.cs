@@ -8,6 +8,14 @@ using BruTile.Web;
 
 namespace BruTile.Tms;
 
+/// <summary>
+/// Creates the URL of a tile of a TMS service: 'address/level/column/row.extension', for example
+/// 'http://tileserver.com/3/1/2.png'.
+/// </summary>
+/// <remarks>
+/// TMS numbers the rows upwards, so the tile schema has to have <see cref="YAxis.TMS"/>. This class does not check or convert
+/// that. For most web maps, which number the rows downwards, use <see cref="BasicUrlBuilder"/>.
+/// </remarks>
 public class TmsUrlBuilder : IUrlBuilder
 {
     private readonly string? _baseUrl;
@@ -18,6 +26,17 @@ public class TmsUrlBuilder : IUrlBuilder
     private readonly Random _random = new();
     private const string ServerNodeTag = "{S}";
 
+    /// <summary>
+    /// Creates a URL builder with one address for all zoom levels, and optionally several servers.
+    /// </summary>
+    /// <param name="baseUrl">The address of the map, without the zoom level. It can have the tag {S}, with a capital, for a service
+    /// that has several servers.</param>
+    /// <param name="imageFormat">The extension at the end of the URL, without a point, for example 'png'. When it is empty the URL has
+    /// no extension.</param>
+    /// <param name="serverNodes">The values for the {S} tag. For each URL one is chosen at random.</param>
+    /// <param name="customParameters">Names and values to add to the query of each URL, for example an API key. They are added as they
+    /// are, so encode special characters yourself.</param>
+    /// <exception cref="Exception">The address has the {S} tag and there are no server nodes, or the other way around.</exception>
     public TmsUrlBuilder(string baseUrl, string imageFormat, IList<string>? serverNodes = null,
      Dictionary<string, string>? customParameters = null)
         : this(imageFormat, serverNodes, customParameters)
@@ -36,12 +55,28 @@ public class TmsUrlBuilder : IUrlBuilder
         }
     }
 
+    /// <summary>
+    /// Creates a URL builder with one address for all zoom levels.
+    /// </summary>
+    /// <param name="baseUrl">The address of the map, without the zoom level.</param>
+    /// <param name="imageFormat">The extension at the end of the URL, without a point, for example 'png'. When it is empty the URL has
+    /// no extension.</param>
+    /// <param name="customParameters">Names and values to add to the query of each URL, for example an API key. They are added as they
+    /// are, so encode special characters yourself.</param>
     public TmsUrlBuilder(Uri baseUrl, string imageFormat, Dictionary<string, string>? customParameters = null)
         : this(imageFormat, null, customParameters)
     {
         _baseUrl = baseUrl.ToString();
     }
 
+    /// <summary>
+    /// Creates a URL builder with an address for each zoom level, as a TMS service gives them.
+    /// </summary>
+    /// <param name="baseUrls">The address for each zoom level. The zoom level is not added to it.</param>
+    /// <param name="imageFormat">The extension at the end of the URL, without a point, for example 'png'. When it is empty the URL has
+    /// no extension.</param>
+    /// <param name="customParameters">Names and values to add to the query of each URL, for example an API key. They are added as they
+    /// are, so encode special characters yourself.</param>
     public TmsUrlBuilder(IDictionary<int, Uri> baseUrls, string imageFormat,
         Dictionary<string, string>? customParameters = null)
         : this(imageFormat, null, customParameters)
@@ -57,11 +92,7 @@ public class TmsUrlBuilder : IUrlBuilder
         _customParameters = customParameters;
     }
 
-    /// <summary>
-    /// Generates a URI at which to get the data for a tile.
-    /// </summary>
-    /// <param name="info">Information about a tile.</param>
-    /// <returns>The URI at which to get the data for the specified tile.</returns>
+    /// <inheritdoc />
     public Uri GetUrl(TileInfo info)
     {
         var url = new StringBuilder(GetUrlForLevel(info.Index.Level));
@@ -131,18 +162,48 @@ public class TmsUrlBuilder : IUrlBuilder
     }
 }
 
+/// <summary>
+/// The old name of <see cref="TmsUrlBuilder"/>. Use that instead.
+/// </summary>
 [Obsolete("Use TmsUrlBuilder instead.")]
 public class TmsRequest : TmsUrlBuilder, IUrlBuilder
 {
+    /// <summary>
+    /// Creates a URL builder with one address for all zoom levels, and optionally several servers.
+    /// </summary>
+    /// <param name="baseUrl">The address of the map, without the zoom level. It can have the tag {S}, with a capital, for a service
+    /// that has several servers.</param>
+    /// <param name="imageFormat">The extension at the end of the URL, without a point, for example 'png'. When it is empty the URL has
+    /// no extension.</param>
+    /// <param name="serverNodes">The values for the {S} tag. For each URL one is chosen at random.</param>
+    /// <param name="customParameters">Names and values to add to the query of each URL, for example an API key. They are added as they
+    /// are, so encode special characters yourself.</param>
+    /// <exception cref="Exception">The address has the {S} tag and there are no server nodes, or the other way around.</exception>
     public TmsRequest(string baseUrl, string imageFormat, IList<string>? serverNodes = null,
                Dictionary<string, string>? customParameters = null)
         : base(baseUrl, imageFormat, serverNodes, customParameters)
     { }
 
+    /// <summary>
+    /// Creates a URL builder with one address for all zoom levels.
+    /// </summary>
+    /// <param name="baseUrl">The address of the map, without the zoom level.</param>
+    /// <param name="imageFormat">The extension at the end of the URL, without a point, for example 'png'. When it is empty the URL has
+    /// no extension.</param>
+    /// <param name="customParameters">Names and values to add to the query of each URL, for example an API key. They are added as they
+    /// are, so encode special characters yourself.</param>
     public TmsRequest(Uri baseUrl, string imageFormat, Dictionary<string, string>? customParameters = null)
         : base(baseUrl, imageFormat, customParameters)
     { }
 
+    /// <summary>
+    /// Creates a URL builder with an address for each zoom level, as a TMS service gives them.
+    /// </summary>
+    /// <param name="baseUrls">The address for each zoom level. The zoom level is not added to it.</param>
+    /// <param name="imageFormat">The extension at the end of the URL, without a point, for example 'png'. When it is empty the URL has
+    /// no extension.</param>
+    /// <param name="customParameters">Names and values to add to the query of each URL, for example an API key. They are added as they
+    /// are, so encode special characters yourself.</param>
     public TmsRequest(IDictionary<int, Uri> baseUrls, string imageFormat, Dictionary<string, string>? customParameters = null)
         : base(baseUrls, imageFormat, customParameters)
     { }

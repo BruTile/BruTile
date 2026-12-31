@@ -271,8 +271,11 @@ dotnet_diagnostic.IDE2000.severity = error # IDE2000: Avoid multiple blank lines
 
 # Missing XML comments (CS1591)
 
-# A public type or member of a project that is published as a NuGet package needs an XML comment. The folders below have
-# no comments yet. Remove a folder from this list when its comments are written, and never add one. Generated code can
-# stay.
-[BruTile/{Tms,Wms,Wmsc,Wmts}/**.cs]
+# A public type or member of a project that is published as a NuGet package needs an XML comment. This folder has no
+# comments yet. Remove it when its comments are written, and never add another one.
+[BruTile/Wms/**.cs]
+dotnet_diagnostic.CS1591.severity = none
+
+# Generated code, which gets no comments.
+[BruTile/Wmts/Generated/**.cs]
 dotnet_diagnostic.CS1591.severity = none
