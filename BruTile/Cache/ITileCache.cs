@@ -2,23 +2,30 @@
 
 namespace BruTile.Cache;
 
+/// <summary>
+/// Stores tiles, so that they do not have to be requested or created again. The key is the index of a tile only, so use a
+/// separate cache for each tile source.
+/// </summary>
+/// <typeparam name="T">The type of a stored tile, for example a byte array with the content of an image file.</typeparam>
 public interface ITileCache<T>
 {
     /// <summary>
-    /// Adds a tile that corresponds to the index
+    /// Adds a tile. It is not an error when there already is a tile with this index. Whether that one is replaced depends on the
+    /// cache.
     /// </summary>
-    /// <param name="index">The index of the tile to add. If the tile already exists no exception is thrown.</param>
-    /// <param name="tile">The tile data</param>
+    /// <param name="index">The index of the tile.</param>
+    /// <param name="tile">The tile to store.</param>
     void Add(TileIndex index, T tile);
     /// <summary>
-    /// Removes the tile that corresponds with the index passed as argument. When the tile is not found no exception is thrown.
+    /// Removes a tile. It is not an error when the tile is not there.
     /// </summary>
-    /// <param name="index">The index of the tile to be removed.</param>
+    /// <param name="index">The index of the tile.</param>
     void Remove(TileIndex index);
     /// <summary>
-    /// Tries to find a tile that corresponds with the index. Returns null if not found.
+    /// Gets a tile from the cache.
     /// </summary>
-    /// <param name="index">The index of the tile to find</param>
-    /// <returns>The tile data that corresponds with the index or null.</returns>
+    /// <param name="index">The index of the tile.</param>
+    /// <returns>The tile, or null when it is not in the cache. When <typeparamref name="T"/> is a value type it is the default
+    /// value instead of null.</returns>
     T? Find(TileIndex index);
 }

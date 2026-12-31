@@ -40,7 +40,7 @@ When you find something that was forgotten, do not only fix it. Say which of the
 | Check | What it guards |
 |---|---|
 | Warnings are errors | Compiler and analyzer warnings, and warnings of packing the NuGet packages |
-| Compiler warning CS1591 | Every public type and member of the `BruTile` project has an XML comment, except in the files that the section "Missing XML comments" at the end of `.editorconfig` lists. A new file is checked by itself. `BruTile.MbTiles` and `BruTile.Osmdroid` are not checked yet. |
+| Compiler warning CS1591 | Every public type and member of `BruTile`, `BruTile.MbTiles` and `BruTile.Osmdroid` has an XML comment, except in the folders that the section "Missing XML comments" at the end of `.editorconfig` lists. A new file is checked by itself. |
 | `dotnet format --verify-no-changes` in the Build workflow | The code style of `.editorconfig` |
 | `mkdocs build --strict` | Links between documentation pages, and the code sections that a page includes from a sample |
 | `PackageReadmeTests` | The code in the readme of `BruTile` and `BruTile.MbTiles` is in `Samples/BruTile.GettingStarted/Program.cs` |

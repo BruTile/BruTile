@@ -5,32 +5,34 @@
 namespace BruTile.MbTiles;
 
 /// <summary>
-/// Image format of tiles
+/// The formats of the tiles in an MBTiles file that BruTile knows. The name of the format is in
+/// <see cref="ITileSchema.Format"/> of the schema that <see cref="MbTilesTileSource"/> reads from the file.
 /// </summary>
 public enum MbTilesFormat
 {
     /// <summary>
-    /// Portable Network Graphics (PNG)
+    /// PNG images. This is also used when the file has no format, or one that is not in this list.
     /// </summary>
     Png,
 
     /// <summary>
-    /// Joint Photographic Experts Group (JPEG)
+    /// JPEG images.
     /// </summary>
     Jpg,
 
     /// <summary>
-    /// Joint Photographic Experts Group (JPEG)
+    /// JPEG images. The same value as <see cref="Jpg"/>.
     /// </summary>
     Jpeg = Jpg,
 
     /// <summary>
-    /// Webp format
+    /// WebP images.
     /// </summary>
     Webp,
 
     /// <summary>
-    /// Protobuf vector format
+    /// Vector tiles in the protobuf format. These are not images: BruTile returns the data as it is and does not draw
+    /// it.
     /// </summary>
     Pbf
 }

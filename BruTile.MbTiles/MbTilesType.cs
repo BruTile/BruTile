@@ -5,22 +5,23 @@
 namespace BruTile.MbTiles;
 
 /// <summary>
-/// Type of tiles
+/// Tells if the tiles of an MBTiles file are a map of their own or have to be drawn on top of another map.
 /// </summary>
 public enum MbTilesType
 {
     /// <summary>
-    /// None
+    /// Not specified. As an argument of the constructor of <see cref="MbTilesTileSource"/> it means that the type is read
+    /// from the file.
     /// </summary>
     None,
 
     /// <summary>
-    /// Base layer
+    /// A map of its own, to draw below other layers. This is also used when the file has no type.
     /// </summary>
     BaseLayer,
 
     /// <summary>
-    /// Overlay
+    /// Tiles to draw on top of another map.
     /// </summary>
     Overlay
 }
