@@ -3,22 +3,24 @@
 namespace BruTile.Osmdroid;
 
 /// <summary>
-/// Image format of tiles
+/// The formats of the tiles in an Osmdroid archive that BruTile knows. The name of the format is in
+/// <see cref="ITileSchema.Format"/> of the schema that <see cref="OsmdroidTilesTileSource"/> makes. It is recognized from the
+/// content of the first tile.
 /// </summary>
 public enum OsmdroidTilesFormat
 {
     /// <summary>
-    /// Portable Network Graphics (PNG)
+    /// PNG images. This is also used when the format is not recognized.
     /// </summary>
     Png,
 
     /// <summary>
-    /// Joint Photographic Experts Group (JPEG)
+    /// JPEG images.
     /// </summary>
     Jpg,
 
     /// <summary>
-    /// Joint Photographic Experts Group (JPEG)
+    /// JPEG images. The same value as <see cref="Jpg"/>.
     /// </summary>
     Jpeg = Jpg,
 }

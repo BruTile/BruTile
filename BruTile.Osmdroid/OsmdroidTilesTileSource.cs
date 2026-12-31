@@ -8,22 +8,46 @@ using SQLite;
 
 namespace BruTile.Osmdroid;
 
+/// <summary>
+/// A tile source that reads tiles from an Osmdroid archive, a sqlite database with tiles, for maps that work without a
+/// connection.
+/// </summary>
+/// <remarks>
+/// This class numbers the rows upwards (<see cref="YAxis.TMS"/>), although the archive itself numbers them downwards. When you
+/// get the tiles from <see cref="Schema"/> this goes well by itself. When you create a <see cref="TileIndex"/> yourself, the
+/// row has to be counted from the bottom.
+/// </remarks>
 public class OsmdroidTilesTileSource : ILocalTileSource
 {
     private readonly SQLiteConnectionString _connectionString;
 
+    /// <inheritdoc />
     public ITileSchema Schema { get; }
+    /// <summary>
+    /// Always 'Osmdroid', because the archive has no name.
+    /// </summary>
     public string Name { get; }
+    /// <summary>
+    /// The attribution. The archive does not have one, so the text is 'Source: ' with the name of the tile provider in the
+    /// archive. Set the attribution that the provider asks for.
+    /// </summary>
     public Attribution Attribution { get; set; }
 
     private readonly Dictionary<int, TileRange>? _tileRange;
 
     /// <summary>
-    ///
+    /// Opens an Osmdroid archive.
     /// </summary>
-    /// <param name="connectionString">The connection string to the mbtiles file</param>
-    /// <param name="schema">The tile schema. Osmdroid doe not really have much of a schema, so this is here only because ITileSource defines it</param>
-    /// <param name="zoomLevels">When 'zoomLevels' is null the zoom levels will be calculated. This can take a long time. Providing a list will speed up the process. </param>
+    /// <param name="connectionString">The connection string of the archive, for example
+    /// <c>new SQLiteConnectionString("tiles.sqlite", false)</c>.</param>
+    /// <param name="schema">The tile schema of the archive. Null, the default, gives a <see cref="GlobalSphericalMercator"/> for
+    /// the whole world. Its <see cref="ITileSchema.YAxis"/> has to be <see cref="YAxis.TMS"/>.</param>
+    /// <param name="zoomLevels">The zoom levels in the archive. Pass them. When it is null, all levels from the lowest
+    /// to the highest in the archive are used and all keys are read, which can take long. <see cref="GetTileAsync"/>
+    /// then also returns null for tiles that are in the archive: for all tiles from zoom level 14, and for tiles of
+    /// lower levels unless the rows in the archive are the same above and below the equator. When you pass a
+    /// <paramref name="schema"/> it only matters if this is null or not. The values are not used.</param>
+    /// <exception cref="FileNotFoundException">The file does not exist.</exception>
     public OsmdroidTilesTileSource(SQLiteConnectionString connectionString, ITileSchema? schema = null, IEnumerable<int>? zoomLevels = null)
     {
         if (!File.Exists(connectionString.DatabasePath))
@@ -108,6 +132,13 @@ public class OsmdroidTilesTileSource : ILocalTileSource
     private static bool IsPng(byte[] bytes) => bytes is [137, 80, 78, 71, 13, 10, 26, 10, ..];
 
     // this takes a XYZ style index and generates a Osmdroid key
+    /// <summary>
+    /// Calculates the key that a tile has in an Osmdroid archive.
+    /// </summary>
+    /// <param name="pZoom">The zoom level.</param>
+    /// <param name="pX">The column.</param>
+    /// <param name="pY">The row, counted from the bottom as in <see cref="YAxis.TMS"/>.</param>
+    /// <returns>The value of the 'key' column in the 'tiles' table.</returns>
     public static long ToOsmdroidKey(int pZoom, int pX, int pY)
     {
         var z = (int)(Math.Pow(2, pZoom));
@@ -117,6 +148,7 @@ public class OsmdroidTilesTileSource : ILocalTileSource
         return (((long)pZoom) << (pZoom * 2)) + (((long)pX) << pZoom) + mY;
     }
 
+    /// <inheritdoc />
     public async Task<byte[]?> GetTileAsync(TileInfo tileInfo)
     {
         var index = tileInfo.Index;
@@ -193,10 +225,10 @@ public class OsmdroidTilesTileSource : ILocalTileSource
     }
 
     /// <summary>
-    /// This takes a calculates a zoom level from a given index by brute force.
+    /// Calculates the zoom level from the key that a tile has in an Osmdroid archive.
     /// </summary>
-    /// <param name="index">the "key" field value from the tiles table</param>
-    /// <returns>A zoom level when one is matched, else -1</returns>
+    /// <param name="index">The value of the 'key' column in the 'tiles' table.</param>
+    /// <returns>The zoom level, or -1 when it is higher than 18 or the key is not valid.</returns>
     public static int GetZoomLevel(long index)
     {
         for (var i = 0; i < 19; i++)

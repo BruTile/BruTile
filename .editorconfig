@@ -1,3 +1,7 @@
+# This is the top file: settings in folders above the repository do not apply. This matters for a git worktree inside the
+# repository folder, which would also get the settings of the main checkout.
+root = true
+
 # Rules in this file were initially inferred by Visual Studio IntelliCode from the C:\code\github\BruTile codebase based on best match to current usage at 13-3-2022
 # You can modify the rules from these initially generated values to suit your own policies
 # You can learn more about editorconfig here: https://docs.microsoft.com/en-us/visualstudio/ide/editorconfig-code-style-settings-reference
@@ -267,16 +271,8 @@ dotnet_diagnostic.IDE2000.severity = error # IDE2000: Avoid multiple blank lines
 
 # Missing XML comments (CS1591)
 
-# A public type or member of the BruTile project needs an XML comment. The files below have no comments yet. Remove a
-# file or folder from this list when its comments are written, and never add one. Generated code can stay.
-[BruTile/{TileTransform,Utilities,ValidationException}.cs]
-dotnet_diagnostic.CS1591.severity = none
-
-[BruTile/Predefined/WkstNederlandSchema.cs]
-dotnet_diagnostic.CS1591.severity = none
-
-[BruTile/Web/{BasicUrlBuilder,IUrlBuilder}.cs]
-dotnet_diagnostic.CS1591.severity = none
-
-[BruTile/{Cache,Extensions,FileSystem,Tms,Wms,Wmsc,Wmts}/**.cs]
+# A public type or member of a project that is published as a NuGet package needs an XML comment. The folders below have
+# no comments yet. Remove a folder from this list when its comments are written, and never add one. Generated code can
+# stay.
+[BruTile/{Tms,Wms,Wmsc,Wmts}/**.cs]
 dotnet_diagnostic.CS1591.severity = none

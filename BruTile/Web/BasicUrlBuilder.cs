@@ -9,10 +9,21 @@ using System.Text;
 namespace BruTile.Web;
 
 /// <summary>
-/// A flexible url builder that can be used for a number of simple cases.
+/// Creates the URL of a tile from a text with tags, for example 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'.
 /// </summary>
+/// <remarks>
+/// The tags are {z} for the zoom level, {x} for the column, {y} for the row, {quadkey} for the quadkey that Bing Maps
+/// uses, {s} for a server node and {k} for the API key. {0}, {1} and {2} are old names for {z}, {x} and {y}. The row is
+/// used as it is: BruTile does not convert it, so the direction of the rows in the tile schema
+/// (<see cref="ITileSchema.YAxis"/>) has to be the one of the service.
+/// </remarks>
 public class BasicUrlBuilder : IUrlBuilder
 {
+    /// <summary>
+    /// Tag to be replaced by the quadkey that Bing Maps uses: a text of the digits 0 to 3, one for each zoom level,
+    /// that represents the column, row and zoom level together. It is empty at level 0. A URL with this tag does not
+    /// need the {x}, {y} and {z} tags.
+    /// </summary>
     public const string QuadKeyTag = "{quadkey}";
     /// <summary>
     /// Tag to be replaced by column value.
@@ -34,22 +45,18 @@ public class BasicUrlBuilder : IUrlBuilder
     /// Tag to be replaced by api key, if defined.
     /// </summary>
     private const string ApiKeyTag = "{k}";
-    /// <summary>
-    /// Tag to be replaced with the Bing quad key. This is a single number that 
-    /// represents a combination of X, Y and Z. This can not be used in combination
-    /// with the X, Y and Z tags.
-    /// </summary>
     private readonly string _urlFormatter;
     private int _nodeCounter;
     private readonly List<string>? _serverNodes;
     private readonly object _nodeCounterLock = new();
 
     /// <summary>
-    /// Creates an instance of this class
+    /// Creates a URL builder.
     /// </summary>
-    /// <param name="urlFormatter">The url formatter</param>
-    /// <param name="serverNodes">The server nodes</param>
-    /// <param name="apiKey">The API key</param>
+    /// <param name="urlFormatter">The URL of a tile, with tags that are replaced for each tile.</param>
+    /// <param name="serverNodes">The values for the {s} tag, for a service that has several servers. They are used in turn.
+    /// When it is null or empty the tag stays in the URL.</param>
+    /// <param name="apiKey">The value for the {k} tag. When it is null or empty the tag stays in the URL.</param>
     public BasicUrlBuilder(string urlFormatter, IEnumerable<string>? serverNodes = null, string? apiKey = null)
     {
         _urlFormatter = urlFormatter;
@@ -64,11 +71,8 @@ public class BasicUrlBuilder : IUrlBuilder
             _urlFormatter = _urlFormatter.Replace(ApiKeyTag, apiKey);
     }
 
-    /// <summary>
-    /// Generates a URI at which to get the data for a tile.
-    /// </summary>
-    /// <param name="info">Information about a tile.</param>
-    /// <returns>The URI at which to get the data for the specified tile.</returns>
+    /// <inheritdoc />
+    /// <exception cref="UriFormatException">The text is not a valid absolute URL after the tags are replaced.</exception>
     public Uri GetUrl(TileInfo info)
     {
         var stringBuilder = new StringBuilder(_urlFormatter);
@@ -102,6 +106,11 @@ public class BasicUrlBuilder : IUrlBuilder
         }
     }
 
+    /// <summary>
+    /// Gets the URL with its tags and the server nodes as text, for debugging. The API key is part of it, so do not write it to a
+    /// log that others can read.
+    /// </summary>
+    /// <returns>The URL builder as text.</returns>
     public override string ToString()
     {
         var sb = new StringBuilder("[BasicRequest:");
@@ -153,6 +162,12 @@ public class BasicUrlBuilder : IUrlBuilder
     }
 }
 
+/// <summary>
+/// The old name of <see cref="BasicUrlBuilder"/>. Use that instead.
+/// </summary>
+/// <param name="urlFormatter">The URL of a tile, with tags that are replaced for each tile.</param>
+/// <param name="serverNodes">The values for the {s} tag.</param>
+/// <param name="apiKey">The value for the {k} tag.</param>
 [Obsolete("Use BasicUrlBuilder instead.")]
 public class BasicRequest(string urlFormatter, IEnumerable<string>? serverNodes = null, string? apiKey = null) :
     BasicUrlBuilder(urlFormatter, serverNodes, apiKey), IUrlBuilder

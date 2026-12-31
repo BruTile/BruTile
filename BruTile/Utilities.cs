@@ -8,14 +8,16 @@ using System.Reflection;
 
 namespace BruTile;
 
+/// <summary>
+/// Helper methods that BruTile uses itself and that can be useful when you write a tile source or a tile schema.
+/// </summary>
 public static class Utilities
 {
     /// <summary>
-    ///   Reads data from a stream until the end is reached. The
-    ///   data is returned as a byte array. An IOException is
-    ///   thrown if any of the underlying IO calls fail.
+    /// Reads a stream from its current position to its end. The stream is not closed.
     /// </summary>
-    /// <param name = "stream">The stream to read data from</param>
+    /// <param name="stream">The stream to read from.</param>
+    /// <returns>The data that was read. It is empty when the stream was already at its end.</returns>
     public static byte[] ReadFully(Stream stream)
     {
         //thanks to: http://www.yoda.arachsys.com/csharp/readbinary.html
@@ -32,6 +34,15 @@ public static class Utilities
         }
     }
 
+    /// <summary>
+    /// Gets the zoom level that fits best to the resolution of a map view: the one of which
+    /// <see cref="Resolution.UnitsPerPixel"/> has the smallest difference with <paramref name="unitsPerPixel"/>.
+    /// </summary>
+    /// <param name="resolutions">The zoom levels to choose from, normally <see cref="ITileSchema.Resolutions"/>.</param>
+    /// <param name="unitsPerPixel">The resolution of the map view, in map units per pixel.</param>
+    /// <returns>The zoom level, which is a key of <paramref name="resolutions"/>. When two levels are equally near it is the
+    /// one with the highest units per pixel, which shows less detail.</returns>
+    /// <exception cref="ArgumentException"><paramref name="resolutions"/> is empty.</exception>
     public static int GetNearestLevel(IDictionary<int, Resolution> resolutions, double unitsPerPixel)
     {
         if (resolutions.Count == 0)
@@ -62,6 +73,9 @@ public static class Utilities
         return result;
     }
 
+    /// <summary>
+    /// The version of the BruTile assembly, only the major and minor number, for example '6.1'.
+    /// </summary>
     public static string Version
     {
         get

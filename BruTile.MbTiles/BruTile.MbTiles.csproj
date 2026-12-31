@@ -4,9 +4,8 @@
 		<TargetFrameworks>net8.0;net9.0</TargetFrameworks>
 		<GeneratePackageOnBuild>true</GeneratePackageOnBuild>
 		<!-- Ships the XML documentation comments in the NuGet package, so that editors and AI assistants show them.
-		     CS1591 (missing comment) is off because many public members have no comment yet. -->
+		     A public member without a comment gives warning CS1591, which fails the build. -->
 		<GenerateDocumentationFile>true</GenerateDocumentationFile>
-		<NoWarn>$(NoWarn);CS1591</NoWarn>
 		<Description>Extension for BruTile that reads map tiles from MBTiles files, a sqlite format for tiles, for maps that work without a connection.</Description>
 		<PackageTags>tiles tiling map maps gis brutile mbtiles sqlite offline</PackageTags>
 		<PackageReadmeFile>README.md</PackageReadmeFile>

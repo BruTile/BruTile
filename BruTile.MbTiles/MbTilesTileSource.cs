@@ -15,37 +15,65 @@ using SQLite;
 namespace BruTile.MbTiles;
 
 /// <summary>
-/// An <see cref="ITileSource"/> implementation for MapBox Tiles files
+/// A tile source that reads tiles from an MBTiles file, a sqlite database with tiles, for maps that work without a
+/// connection.
 /// </summary>
+/// <remarks>
+/// MBTiles files number the rows upwards (<see cref="YAxis.TMS"/>). When you get the tiles from <see cref="Schema"/> this
+/// goes well by itself. When you create a <see cref="TileIndex"/> yourself, the row has to be counted from the bottom.
+/// </remarks>
 /// <seealso href="https://www.mapbox.com/developers/mbtiles/"/>
 public class MbTilesTileSource : ILocalTileSource
 {
+    /// <summary>
+    /// Tells if the tiles are a map of their own or an overlay. It comes from the constructor or, when it was not passed there,
+    /// from the metadata of the file.
+    /// </summary>
     public MbTilesType Type { get; }
+    /// <summary>
+    /// The 'version' value in the metadata of the file: the version of the tiles, not of the MBTiles format. It is null
+    /// when the metadata does not have it, and empty when the file has no metadata table.
+    /// </summary>
     public string Version { get; }
+    /// <summary>
+    /// The 'description' value in the metadata of the file: a description of the tiles. It is null when the metadata
+    /// does not have it, and empty when the file has no metadata table.
+    /// </summary>
     public string Description { get; }
+    /// <summary>
+    /// The 'json' value in the metadata of the file: extra information as JSON, which files with vector tiles use for
+    /// their layers. It is null when the metadata does not have it, and empty when the file has no metadata table.
+    /// </summary>
     public string Json { get; }
+    /// <summary>
+    /// The 'compression' value in the metadata of the file, which some writers add. It is not a part of the MBTiles
+    /// specification 1.3. BruTile does not decompress tiles. It is null when the metadata does not have it, and empty
+    /// when the file has no metadata table.
+    /// </summary>
     public string Compression { get; }
 
     private readonly SQLiteConnectionString _connectionString;
     private readonly Dictionary<int, TileRange>? _tileRange;
 
     /// <summary>
-    /// 
+    /// Opens an MBTiles file and reads its metadata.
     /// </summary>
-    /// <param name="connectionString">The connection string to the mbtiles file</param>
-    /// <param name="schema">The TileSchema of the mbtiles file. If this parameter is set the schema information 
-    /// within the mbtiles file will be ignored. </param>
-    /// <param name="type">BaseLayer or Overlay</param>
-    /// <param name="determineZoomLevelsFromTilesTable">When 'determineZoomLevelsFromTilesTable' is true the zoom levels
-    /// will be determined from the available tiles in the 'tiles' table. This operation can take long if there are many tiles in 
-    /// the 'tiles' table. When 'determineZoomLevelsFromTilesTable' is false the zoom levels will be read from the metadata table 
-    ///(by reading 'zoomMin' and 'zoomMax'). If there are no zoom levels specified in the metadata table the GlobalSphericalMercator 
-    ///default levels are assumed. This parameter will have no effect if the schema is passed in as argument. The default is false.</param>
-    /// <param name="determineTileRangeFromTilesTable">In some cases not all tiles specified by the schema are present in each 
-    /// level. When 'determineTileRangeFromTilesTable' is 'true' the range of tiles available for each level is determined 
-    /// by the tiles present for each level in the 'tiles' table. The advantage is that requests can be faster because they do not have to 
-    /// go to the database if they are outside the TileRange. The downside is that for large files it can take long to read the TileRange 
-    /// from the tiles table. The default is false.</param>
+    /// <param name="connectionString">The connection string of the file, for example
+    /// <c>new SQLiteConnectionString("world.mbtiles", false)</c>.</param>
+    /// <param name="schema">The tile schema of the file. Null, the default, means that it is made from the metadata: a
+    /// <see cref="GlobalSphericalMercator"/> with the format, bounds and zoom levels of the file. When you pass a schema, that
+    /// information in the file is ignored. Its <see cref="ITileSchema.YAxis"/> has to be <see cref="YAxis.TMS"/>.</param>
+    /// <param name="type">Tells if the tiles are a map of their own or an overlay. <see cref="MbTilesType.None"/> means that it is
+    /// read from the file.</param>
+    /// <param name="determineZoomLevelsFromTilesTable">True means that the zoom levels are the ones for which the file has tiles.
+    /// This can take long when there are many tiles. False, the default, means that they come from 'minzoom' and 'maxzoom' in the
+    /// metadata, or are 0 to 19 when these are not there. It has no effect when you pass a <paramref name="schema"/>.</param>
+    /// <param name="determineTileRangeFromTilesTable">True means that the lowest and highest column and row of each zoom level are
+    /// looked up in the file. A request for a tile outside that range is then faster, because it does not go to the database, but
+    /// opening a large file can take long. The default is false.</param>
+    /// <exception cref="FileNotFoundException">The file does not exist.</exception>
+    /// <exception cref="SQLiteException">The file has no metadata table. This is only a problem when you do not pass
+    /// both a <paramref name="schema"/> and a <paramref name="type"/>.</exception>
     public MbTilesTileSource(SQLiteConnectionString connectionString, ITileSchema? schema = null, MbTilesType type = MbTilesType.None,
         bool determineZoomLevelsFromTilesTable = false, bool determineTileRangeFromTilesTable = false)
     {
@@ -178,6 +206,7 @@ public class MbTilesTileSource : ILocalTileSource
         mercatorYLat = 3189068.5 * Math.Log((1.0 + Math.Sin(a)) / (1.0 - Math.Sin(a)));
     }
 
+    /// <inheritdoc />
     public async Task<byte[]?> GetTileAsync(TileInfo tileInfo)
     {
         var index = tileInfo.Index;
@@ -260,8 +289,17 @@ public class MbTilesTileSource : ILocalTileSource
                 index.Row <= tileRange.LastRow;
         return false;
     }
+    /// <inheritdoc />
     public ITileSchema Schema { get; }
+    /// <summary>
+    /// The 'name' value in the metadata of the file. It is null when the metadata does not have it, and empty when the
+    /// file has no metadata table.
+    /// </summary>
     public string Name { get; }
+    /// <summary>
+    /// The attribution. The text is the 'attribution' value in the metadata of the file, which is null when the
+    /// metadata does not have it, and empty when the file has no metadata table. You can set another one.
+    /// </summary>
     public Attribution Attribution { get; set; }
 
     [Table("tiles")]
