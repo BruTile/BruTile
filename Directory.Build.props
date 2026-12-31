@@ -4,8 +4,9 @@
 	<PropertyGroup>
 		<Version>6.0.0-beta.1</Version>
 		<NeutralLanguage>en</NeutralLanguage>
-		<Copyright>Copyright © BruTile Developers Team 2008-2025</Copyright>
-		<PackageLicenseFile>license.txt</PackageLicenseFile>
+		<Copyright>Copyright © BruTile Developers Team 2008</Copyright>
+		<!-- The license by its SPDX name, so that nuget.org links to it and license scanners can read it. -->
+		<PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
 		<PackageProjectUrl>https://github.com/BruTile/BruTile</PackageProjectUrl>
 		<RepositoryType>git</RepositoryType>
 		<RepositoryUrl>https://github.com/BruTile/BruTile</RepositoryUrl>
@@ -31,6 +32,10 @@
 	     Microsoft.SourceLink.GitHub package: version 1.0.0 failed on the partial clone of the Release workflow. -->
 	<PropertyGroup Label="SourceLink Info">
 		<PublishRepositoryUrl>true</PublishRepositoryUrl>
+		<!-- On the build server the paths of the build machine are replaced by '/_/', so that the same source gives
+		     the same package on every machine (a deterministic build). It is off locally, where the debugger needs
+		     the real paths. -->
+		<ContinuousIntegrationBuild Condition="'$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
 		<EmbedUntrackedSources>true</EmbedUntrackedSources>
 		<IncludeSymbols>true</IncludeSymbols>
 		<SymbolPackageFormat>snupkg</SymbolPackageFormat>
