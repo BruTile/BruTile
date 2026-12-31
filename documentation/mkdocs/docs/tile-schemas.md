@@ -115,7 +115,8 @@ If you have a row number from somewhere else, you can convert it:
 
 - **A web map:** `GlobalSphericalMercator`. You can pass the zoom levels, the row direction, the format and an extent.
 - **A predefined tile source:** nothing to do, [KnownTileSources](predefined-tile-sources.md) creates the schema.
-- **A service with another coordinate system:** fill in a `TileSchema` yourself, with the values that the service gives.
+- **A service with a capabilities document:** BruTile creates the schema from it. See [WMTS](wmts.md), [TMS](tms.md) and [WMS-C](wms.md#use-a-wms-c).
+- **Another service with its own coordinate system:** fill in a `TileSchema` yourself, with the values that the service gives.
 
 ```c#
 --8<-- "Samples/BruTile.Samples.Concepts/TileSchemaSample.cs:own-schema"

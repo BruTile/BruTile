@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TileMap version="1.0.0" tilemapservice="https://example.com/tms/1.0.0">
+  <Title>Landscape</Title>
+  <Abstract>An example for the documentation of BruTile</Abstract>
+  <SRS>EPSG:3857</SRS>
+  <BoundingBox minx="-20037508.34" miny="-20037508.34" maxx="20037508.34" maxy="20037508.34" />
+  <Origin x="-20037508.34" y="-20037508.34" />
+  <TileFormat width="256" height="256" mime-type="image/png" extension="png" />
+  <TileSets profile="global-mercator">
+    <TileSet href="https://example.com/tms/1.0.0/landscape/0" units-per-pixel="156543.0339" order="0" />
+    <TileSet href="https://example.com/tms/1.0.0/landscape/1" units-per-pixel="78271.51695" order="1" />
+    <TileSet href="https://example.com/tms/1.0.0/landscape/2" units-per-pixel="39135.758475" order="2" />
+  </TileSets>
+</TileMap>

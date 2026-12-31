@@ -56,7 +56,7 @@ Look only at the rows that match what you change.
 | A public type or member: added, changed or removed | Its XML comment. The documentation page that covers it. The readme of its package, when the readme shows it. A breaking change needs a warning on top of the release notes. |
 | `KnownTileSource` or `KnownTileSources` | `documentation/mkdocs/docs/predefined-tile-sources.md`. `KnownTileSources.RequiresApiKey`. The list of samples in `Samples/BruTile.Demo`. |
 | `Samples/BruTile.GettingStarted/Program.cs` | The names of the sections that `getting-started.md` includes, and the readmes of the packages, which copy its code. The checks above fail when these differ. |
-| `Samples/BruTile.Samples.Concepts` | The output that `tile-schemas.md`, `caches.md` and `mbtiles.md` show. The code on these pages is included, the output is not. |
+| `Samples/BruTile.Samples.Concepts` | The output that `tile-schemas.md`, `wmts.md`, `tms.md`, `wms.md`, `caches.md` and `mbtiles.md` show. The code on these pages is included, the output is not. |
 | A documentation page: added, renamed or removed | `nav` in `documentation/mkdocs/mkdocs.yml`. `documentation/mkdocs/docs/llms.txt`, the index of the site for AI assistants. Links to the page in `README.md` and in the readmes of the packages. |
 | A package reference or a target framework | "Supported .NET versions" in `README.md` and in the documentation. "Good to know" in the readme of the package. A change that users notice needs a warning on top of the release notes. |
 | A new project that is published as a NuGet package | A `README.md` in its project folder with `PackageReadmeFile` set, a description and tags. The tables in `README.md`. A test case in `PackageReadmeTests`, when its readme has code from a sample. |
