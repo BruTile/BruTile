@@ -25,7 +25,7 @@ brtachtergrondkaart | _null | image/png8 | EPSG:28992 | urn:ogc:def:crs:EPSG::28
 top10nl | _null | image/png8 | EPSG:28992 | urn:ogc:def:crs:EPSG::28992
 ```
 
-`Parse` does not fetch anything itself, so you can also pass a file.
+`Parse` does not fetch anything itself, so you can also pass a file. Write `SERVICE=WMTS` and `REQUEST=GetCapabilities` in the address yourself, unless the service gives you the address of a complete document.
 
 ### Choose the right one
 
@@ -57,7 +57,9 @@ units per pixel = scale denominator × 0.00028 / meters per map unit
 
 You normally need only `Resolution.UnitsPerPixel`. Pass units per pixel to `GetTileInfos`, never a scale denominator. `Resolution.ScaleDenominator` has the number of the document.
 
-BruTile finds the unit of an EPSG code in a table of its own. It takes meters when it does not know the code.
+**Known shortcoming: an unknown coordinate system is read as meters.** BruTile knows the units of most EPSG codes and of `urn:ogc:def:crs:OGC:1.3:CRS84`. For any other system it takes meters, without a warning. When that system is in degrees, the units per pixel are about 111319 times too large, and a view gives the wrong tile.
+
+To check this for a system in degrees, look at a level: `UnitsPerPixel` has to be about `ScaleDenominator` × 0.00028 / 111319. If it is `ScaleDenominator` × 0.00028, BruTile took meters.
 
 ## The schema
 
@@ -86,7 +88,7 @@ The other parts:
 
 - **Rows:** always `YAxis.OSM`. Row 0 is at the top, and the origin is the top left corner.
 - **Levels:** BruTile numbers them from 0, starting with the largest scale denominator. In the document a level has a name, such as `EPSG:25831:RWS:2`. BruTile puts that name in the URL for you.
-- **Extent:** the bounding box of the tile matrix set, or the area of all its tiles when it has none. It is not the area of the layer.
+- **Extent:** the bounding box of the tile matrix set. When it has none, or one in another coordinate system, it is the area of the tiles of the most detailed level. That can be smaller than the area of the other levels. It is not the area of the layer.
 - **Coordinate system:** `Srs` is the text of the document, for example `urn:ogc:def:crs:EPSG::25831`. For only the number, use `SupportedSRS.Identifier`.
 
 `GetTileInfos` works as for every schema, so you do not need these details to draw a map:
@@ -114,6 +116,8 @@ http://geodata.nationaalgeoregister.nl/tiles/service/wmts/top10nl?SERVICE=WMTS&R
 - **Taking the first tile source.** It can have another coordinate system than your map. Choose the tile matrix set.
 - **Requests fail outside the area of the layer.** `GetTileAsync` throws an `HttpRequestException` when the service answers with an error such as 404. Handle it per tile, so that one missing tile does not stop the others.
 - **`Schema.Extent` has x and y swapped.** Documents do not agree on the order in a bounding box. By default BruTile reads x first. Pass `BoundingBoxAxisOrderInterpretation.CRS` to `Parse` to use the order of the coordinate system. This changes only the extent, not the origins.
+- **You get no tiles, or the wrong ones, because an origin has x and y swapped.** BruTile reads the origin of each level in the official axis order of the coordinate system, as far as it knows that order. Some documents write x first for a system that officially has y first. The origins are then swapped, and no option changes this. Compare `GetOriginX` and `GetOriginY` with the area where you expect the map.
 - **Passing the wrong URL.** `Parse` throws when it gets something else than a WMTS document, such as an HTML page or a WMS document.
+- **One bad coordinate system stops everything.** When a layer uses a tile matrix set with a coordinate system that BruTile can not split into an authority and a code, `Parse` throws "Sequence contains no matching element" for the whole document.
 
 The code on this page is taken from the sample [BruTile.Samples.Concepts](https://github.com/BruTile/BruTile/blob/main/Samples/BruTile.Samples.Concepts/WmtsSample.cs) when the documentation is built.

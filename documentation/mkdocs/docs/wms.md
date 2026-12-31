@@ -12,7 +12,7 @@ A [WMS](https://www.ogc.org/standards/wms/) (Web Map Service) has no tiles. It d
 | In the capabilities document | Layers, formats and coordinate systems | Also `TileSet` elements in `VendorSpecificCapabilities` |
 | Create the tile source with | `WmscUrlBuilder` and `HttpTileSource` | `WmscCapabilitiesParser` |
 
-If the service also offers [WMTS](wmts.md), use that. A plain WMS has to draw each tile when you ask for it.
+If the service also offers [WMTS](wmts.md), use that. A plain WMS normally draws each tile when you ask for it.
 
 ## Use a WMS
 
@@ -55,7 +55,7 @@ Layer: p250, EPSG:3857: True
 
 - Layers can contain other layers, in `ChildLayers`.
 - The coordinate systems are in `CRS` for version 1.3.0, and in `SRS` for older versions.
-- BruTile gives for each layer only what the document has at that layer. When a layer has no coordinate systems, look at the layers above it.
+- In WMS a layer inherits things from the layers above it, such as coordinate systems and styles. BruTile does only a part of that: it adds the `CRS` values of the layer directly above. It does not add those of layers further up, and it does not do this for `SRS`, styles or bounding boxes. When a layer lacks one of these, look at the layers above it.
 
 ## Use a WMS-C
 
@@ -82,11 +82,11 @@ The schema comes from the `TileSet`:
 ## Common mistakes
 
 - **The format is `png`.** A WMS wants a MIME type such as `image/png`. `GlobalSphericalMercator` has `png` by default, and BruTile puts the format in the URL as it is. Pass `"image/png"`.
-- **North and east are swapped with version 1.3.0 and EPSG:4326.** In that version the standard puts latitude first for this system. BruTile always puts x, the longitude, first. Use version `1.1.1`, or `CRS:84` when the service supports it.
+- **North and east are swapped with version 1.3.0 and a system in degrees.** In that version the standard uses the axis order of the coordinate system itself. For EPSG:4326 and some others, such as EPSG:4258, that is latitude first. BruTile always writes x, the longitude, first. Use version `1.1.1`, or `CRS:84` when the service supports it.
 - **No styles.** Without the `styles` argument the URL has no `STYLES`, and some services refuse that. Pass an empty text for each layer to get the default styles.
 - **`VERSION` is in the URL twice.** BruTile keeps the parameters of the base URL and adds its own. Use a base URL without `SERVICE`, `REQUEST` and `VERSION`.
 - **A tile is not an image.** A WMS can send an error as an XML text with HTTP status 200. BruTile checks the status, not the content, so you get the XML as the data of the tile, and a cache stores it. If your images do not decode, look at the data as text.
-- **Letting BruTile fetch the document.** `WmsCapabilities.CreateAsync` and `WmscCapabilitiesParser.Parse(Uri)` send no User-Agent, and some services refuse that. Fetch the document yourself, as above.
+- **Letting BruTile fetch the document.** `WmsCapabilities.CreateAsync` and `WmscCapabilitiesParser.Parse(Uri)` send no User-Agent, and some services refuse that. Fetch the document yourself, as above. Write `SERVICE`, `REQUEST` and `VERSION` in the address then, because `CreateAsync` adds those for you and an `HttpClient` does not.
 - **Using `WmscCapabilitiesParser` for a plain WMS.** It throws when the document has no `VendorSpecificCapabilities`, and returns nothing when that has no `TileSet`.
 
 The code on this page is taken from the sample [BruTile.Samples.Concepts](https://github.com/BruTile/BruTile/blob/main/Samples/BruTile.Samples.Concepts/WmsSample.cs) when the documentation is built.

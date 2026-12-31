@@ -12,7 +12,7 @@ The NuGet packages are BruTile, BruTile.MbTiles and BruTile.Osmdroid. They conta
 - [Predefined tile sources](https://brutile.github.io/BruTile/predefined-tile-sources/): the tile sources that `KnownTileSources.Create` makes in one line, and which of them need your own API key.
 - [WMTS](https://brutile.github.io/BruTile/wmts/): how to create tile sources from a WMTS capabilities document, which one to choose, and how scale denominators, units per pixel and the origin per level work.
 - [TMS](https://brutile.github.io/BruTile/tms/): how to use a TMS service from a URL or its XML document, with rows that are numbered from the bottom.
-- [WMS and WMS-C](https://brutile.github.io/BruTile/wms/): how to use a WMS as a tile source, how to read a WMS-C capabilities document, and why a WMS sends no image.
+- [WMS and WMS-C](https://brutile.github.io/BruTile/wms/): how to use a WMS as a tile source, how to read a WMS-C capabilities document, and what to check when a tile is not an image.
 - [Caches](https://brutile.github.io/BruTile/caches/): how to keep tiles on disk or in memory, which cache to use, and what the caches do about expiry, size and threads.
 - [MBTiles](https://brutile.github.io/BruTile/mbtiles/): how to read tiles from an MBTiles file, where its schema and row direction come from, and why `SQLitePCL.Batteries.Init()` no longer compiles.
 

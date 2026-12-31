@@ -65,7 +65,7 @@ See [Tile schemas](tile-schemas.md) for what these mean.
 - **Using the default schema.** `new GlobalSphericalMercator()` has `YAxis.OSM`. Pass `YAxis.TMS`.
 - **Using `YAxis.TMS` for every URL with "tms" in it.** Some services use that name and number the rows from the top. Look at a tile at level 1 to be sure: with TMS, `1/0/0` is the south west of the world.
 - **A document with relative URLs.** The `href` of each `TileSet` has to be a full URL. With a relative one, such as `href="0"`, `CreateTileSource` throws a `UriFormatException`, also when you pass `overrideUrl`. Create the tile source from a URL instead.
-- **Using `TileMapParser.CreateTileSourceAsync`.** It fetches the document for you, but without a User-Agent, and it has no argument for a cache or headers. Fetch the document yourself, as above.
+- **Using `TileMapParser.CreateTileSourceAsync`.** Despite its name you can not `await` it: it returns `void` and calls your callback with the tile source or the error. It fetches the document without a User-Agent, and it has no argument for a cache or headers. Fetch the document yourself, as above.
 - **Showing `Name`.** The tile source has an empty name. The title of the map is in `Schema.Name`.
 
 The code on this page is taken from the sample [BruTile.Samples.Concepts](https://github.com/BruTile/BruTile/blob/main/Samples/BruTile.Samples.Concepts/TmsSample.cs) when the documentation is built.
