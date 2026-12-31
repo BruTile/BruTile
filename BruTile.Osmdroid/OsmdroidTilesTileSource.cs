@@ -42,8 +42,11 @@ public class OsmdroidTilesTileSource : ILocalTileSource
     /// <c>new SQLiteConnectionString("tiles.sqlite", false)</c>.</param>
     /// <param name="schema">The tile schema of the archive. Null, the default, gives a <see cref="GlobalSphericalMercator"/> for
     /// the whole world. Its <see cref="ITileSchema.YAxis"/> has to be <see cref="YAxis.TMS"/>.</param>
-    /// <param name="zoomLevels">The zoom levels in the archive. Pass them when you know them. When it is null they are calculated
-    /// from the tiles, which can take long, and tiles can be missing when the archive covers only a part of the world.</param>
+    /// <param name="zoomLevels">The zoom levels in the archive. Pass them. When it is null, all levels from the lowest
+    /// to the highest in the archive are used and all keys are read, which can take long. <see cref="GetTileAsync"/>
+    /// then also returns null for tiles that are in the archive: for all tiles from zoom level 14, and for tiles of
+    /// lower levels unless the rows in the archive are the same above and below the equator. When you pass a
+    /// <paramref name="schema"/> it only matters if this is null or not. The values are not used.</param>
     /// <exception cref="FileNotFoundException">The file does not exist.</exception>
     public OsmdroidTilesTileSource(SQLiteConnectionString connectionString, ITileSchema? schema = null, IEnumerable<int>? zoomLevels = null)
     {

@@ -20,7 +20,8 @@ public class NullCache : IPersistentCache<byte[]>
     }
 
     /// <summary>
-    /// Always throws an exception. Do not call it.
+    /// Always throws an exception, so do not call it. This breaks the contract of <see cref="ITileCache{T}.Remove"/>,
+    /// for which it is not an error when the tile is not there.
     /// </summary>
     /// <param name="index">Is not used.</param>
     /// <exception cref="NotImplementedException">Is always thrown.</exception>
