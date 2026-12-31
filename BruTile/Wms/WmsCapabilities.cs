@@ -17,8 +17,9 @@ namespace BruTile.Wms;
 /// coordinate systems and image formats that it supports, and the addresses for its requests.
 /// </summary>
 /// <remarks>
-/// Start with <see cref="CreateAsync(string, ICredentials)"/>, or with a constructor when you already have the
-/// document:
+/// Do not use <c>new WmsCapabilities(address)</c>: it downloads nothing. Use
+/// <see cref="CreateAsync(string, ICredentials)"/>, or the constructor with a <see cref="Stream"/> or an
+/// <see cref="XDocument"/> when you already have the document:
 /// <code>
 /// var capabilities = await WmsCapabilities.CreateAsync("https://example.com/wms");
 /// var rootLayer = capabilities.Capability.Layer;
@@ -26,8 +27,11 @@ namespace BruTile.Wms;
 /// var getMapUrl = getMap.DCPType[0].Http.Get.OnlineResource.Href;
 /// </code>
 /// <para>
-/// BruTile reads the elements of WMS 1.3.0. Elements that only older versions have, such as LatLonBoundingBox and
-/// ScaleHint, are not read.
+/// The last line throws an exception when the document has no GetMap request, or no HTTP address for it.
+/// </para>
+/// <para>
+/// BruTile reads the elements of WMS 1.3.0. Of the elements that only older versions have, only SRS is read.
+/// LatLonBoundingBox, ScaleHint and Extent are not.
 /// </para>
 /// <para>
 /// This class only describes the service. To request tiles from a WMS, use <see cref="BruTile.Wmsc.WmscUrlBuilder"/>.
@@ -48,13 +52,20 @@ public class WmsCapabilities
     /// <remarks>
     /// When this is not null, <see cref="Service"/> and <see cref="Capability"/> are empty. Only a report without an XML
     /// namespace is recognized. The namespace that WMS 1.3.0 uses for reports, 'http://www.opengis.net/ogc', gives a
-    /// <see cref="WmsParsingException"/>.
+    /// <see cref="WmsParsingException"/>. This is a known shortcoming. Catch that exception for such a report. The
+    /// message of the service is then lost, unless you download the document yourself and read it with
+    /// <see cref="BruTile.Wms.ServiceExceptionReport"/>.
     /// </remarks>
     public ServiceExceptionReport ServiceExceptionReport { get; }
     /// <summary>
     /// The WMS version of the document. This is the version that the service chose, which can differ from the version in
     /// the request.
     /// </summary>
+    /// <remarks>
+    /// For a 1.1.1 document <c>Version.Version</c> is <see cref="WmsVersionEnum.Version_1_1_0"/>, which is a known
+    /// shortcoming. Use <c>Version.VersionString</c>. For an error report it is always 1.3.0. The version of the report
+    /// is in <see cref="ServiceExceptionReport"/>.
+    /// </remarks>
     public WmsVersion Version { get; set; }
 
     /// <summary>
@@ -69,7 +80,8 @@ public class WmsCapabilities
     /// </summary>
     /// <remarks>
     /// Use <see cref="CreateAsync(string, ICredentials)"/> instead. This constructor blocks the thread until the download
-    /// is ready, and an error in the download is inside an <see cref="AggregateException"/>.
+    /// is ready, and an error in the download is inside an <see cref="AggregateException"/>. For a wrong address it
+    /// throws the same exceptions as <c>CreateAsync</c>.
     /// <para>
     /// It is only used when you also pass <paramref name="credentials"/>, which can be null. With only an address, C#
     /// chooses <see cref="WmsCapabilities(string)"/>, which downloads nothing.
@@ -89,14 +101,21 @@ public class WmsCapabilities
     /// <remarks>
     /// <paramref name="url"/> can be the address of the service itself. When SERVICE, VERSION or REQUEST is missing in
     /// the query, BruTile adds 'SERVICE=WMS', 'VERSION=1.3.0' and 'REQUEST=GetCapabilities'. To ask for another version,
-    /// put it in the address, for example 'VERSION=1.1.1'. Other parameters are kept.
+    /// put it in the address, for example 'VERSION=1.1.1'. Other parameters are kept. When BruTile adds something, user
+    /// information and a fragment ('#') in the address are dropped.
     /// <para>
-    /// The request has a time limit of 30 seconds and no User-Agent header. When you need other headers, download the
-    /// document yourself and use <see cref="WmsCapabilities(Stream)"/>.
+    /// The service has 30 seconds to start its answer. Reading the rest of the document has no time limit. The request
+    /// has no User-Agent header. When you need other headers, download the document yourself and use
+    /// <see cref="WmsCapabilities(Stream)"/>.
     /// </para>
     /// <para>
     /// When the service answers with an error report without an XML namespace, there is no exception and
     /// <see cref="ServiceExceptionReport"/> has the errors. So check that property first.
+    /// </para>
+    /// <para>
+    /// A value in the document that is not right can also give a <see cref="FormatException"/>, an
+    /// <see cref="OverflowException"/>, a <see cref="WmsPropertyException"/>, an <see cref="ArgumentException"/> or a
+    /// plain <see cref="System.Exception"/>. To be safe catch <see cref="System.Exception"/>.
     /// </para>
     /// </remarks>
     /// <param name="url">The address of the service, or of its capabilities document. It must be a complete address, with
@@ -104,11 +123,15 @@ public class WmsCapabilities
     /// <param name="credentials">The credentials for a service that asks for them, or null. They are ignored on a
     /// platform that does not support them, such as Blazor.</param>
     /// <returns>The capabilities of the service.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="url"/> is null.</exception>
     /// <exception cref="UriFormatException"><paramref name="url"/> is not a complete address.</exception>
     /// <exception cref="ArgumentException">The query has another service or request than 'WMS' and 'GetCapabilities', or
-    /// a version that BruTile does not know.</exception>
+    /// a version that BruTile does not know. Or the address has no host.</exception>
+    /// <exception cref="IndexOutOfRangeException">SERVICE, VERSION or REQUEST has no '=' in the query, as in '?service'.
+    /// This is a known shortcoming.</exception>
     /// <exception cref="HttpRequestException">The download fails, or the service answers with an HTTP error.</exception>
-    /// <exception cref="System.Threading.Tasks.TaskCanceledException">The time limit is reached.</exception>
+    /// <exception cref="System.Threading.Tasks.TaskCanceledException">The service did not start its answer within 30
+    /// seconds.</exception>
     /// <exception cref="XmlException">The answer is not XML.</exception>
     /// <exception cref="WmsParsingException">The answer is not a WMS capabilities document, or a required element or
     /// attribute is missing.</exception>
@@ -123,14 +146,21 @@ public class WmsCapabilities
     /// <remarks>
     /// <paramref name="uri"/> can be the address of the service itself. When SERVICE, VERSION or REQUEST is missing in
     /// the query, BruTile adds 'SERVICE=WMS', 'VERSION=1.3.0' and 'REQUEST=GetCapabilities'. To ask for another version,
-    /// put it in the address, for example 'VERSION=1.1.1'. Other parameters are kept.
+    /// put it in the address, for example 'VERSION=1.1.1'. Other parameters are kept. When BruTile adds something, user
+    /// information and a fragment ('#') in the address are dropped.
     /// <para>
-    /// The request has a time limit of 30 seconds and no User-Agent header. When you need other headers, download the
-    /// document yourself and use <see cref="WmsCapabilities(Stream)"/>.
+    /// The service has 30 seconds to start its answer. Reading the rest of the document has no time limit. The request
+    /// has no User-Agent header. When you need other headers, download the document yourself and use
+    /// <see cref="WmsCapabilities(Stream)"/>.
     /// </para>
     /// <para>
     /// When the service answers with an error report without an XML namespace, there is no exception and
     /// <see cref="ServiceExceptionReport"/> has the errors. So check that property first.
+    /// </para>
+    /// <para>
+    /// A value in the document that is not right can also give a <see cref="FormatException"/>, an
+    /// <see cref="OverflowException"/>, a <see cref="WmsPropertyException"/>, an <see cref="ArgumentException"/> or a
+    /// plain <see cref="System.Exception"/>. To be safe catch <see cref="System.Exception"/>.
     /// </para>
     /// </remarks>
     /// <param name="uri">The address of the service, or of its capabilities document.</param>
@@ -138,10 +168,14 @@ public class WmsCapabilities
     /// platform that does not support them, such as Blazor.</param>
     /// <returns>The capabilities of the service.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="uri"/> is null.</exception>
+    /// <exception cref="InvalidOperationException"><paramref name="uri"/> is a relative address.</exception>
     /// <exception cref="ArgumentException">The query has another service or request than 'WMS' and 'GetCapabilities', or
-    /// a version that BruTile does not know.</exception>
+    /// a version that BruTile does not know. Or the address has no host.</exception>
+    /// <exception cref="IndexOutOfRangeException">SERVICE, VERSION or REQUEST has no '=' in the query, as in '?service'.
+    /// This is a known shortcoming.</exception>
     /// <exception cref="HttpRequestException">The download fails, or the service answers with an HTTP error.</exception>
-    /// <exception cref="System.Threading.Tasks.TaskCanceledException">The time limit is reached.</exception>
+    /// <exception cref="System.Threading.Tasks.TaskCanceledException">The service did not start its answer within 30
+    /// seconds.</exception>
     /// <exception cref="XmlException">The answer is not XML.</exception>
     /// <exception cref="WmsParsingException">The answer is not a WMS capabilities document, or a required element or
     /// attribute is missing.</exception>
@@ -156,7 +190,8 @@ public class WmsCapabilities
     /// </summary>
     /// <remarks>
     /// Use <see cref="CreateAsync(Uri, ICredentials)"/> instead. This constructor blocks the thread until the download is
-    /// ready, and an error in the download is inside an <see cref="AggregateException"/>.
+    /// ready, and an error in the download is inside an <see cref="AggregateException"/>. For a wrong address it throws
+    /// the same exceptions as <c>CreateAsync</c>.
     /// </remarks>
     /// <param name="uri">The address of the service, or of its capabilities document.</param>
     /// <param name="credentials">The credentials for a service that asks for them, or null. They are ignored on a
@@ -195,6 +230,11 @@ public class WmsCapabilities
     /// <remarks>
     /// When the document is an error report without an XML namespace, there is no exception and
     /// <see cref="ServiceExceptionReport"/> has the errors.
+    /// <para>
+    /// A value in the document that is not right can also give a <see cref="FormatException"/>, an
+    /// <see cref="OverflowException"/>, a <see cref="WmsPropertyException"/>, an <see cref="ArgumentException"/> or a
+    /// plain <see cref="System.Exception"/>. To be safe catch <see cref="System.Exception"/>.
+    /// </para>
     /// </remarks>
     /// <param name="stream">The stream with the XML. It is not closed.</param>
     /// <exception cref="XmlException">The content is not XML.</exception>
@@ -212,6 +252,11 @@ public class WmsCapabilities
     /// <see cref="ServiceExceptionReport"/> has the errors.
     /// <para>
     /// This also changes <see cref="XmlObject.Namespace"/>.
+    /// </para>
+    /// <para>
+    /// A value in the document that is not right can also give a <see cref="FormatException"/>, an
+    /// <see cref="OverflowException"/>, a <see cref="WmsPropertyException"/>, an <see cref="ArgumentException"/> or a
+    /// plain <see cref="System.Exception"/>. To be safe catch <see cref="System.Exception"/>.
     /// </para>
     /// </remarks>
     /// <param name="doc">The capabilities document.</param>

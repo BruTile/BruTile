@@ -61,7 +61,15 @@ public class Exception : XmlObject
         WriteXmlList("Format", Namespace, writer, Format);
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// Creates the XML element of this object.
+    /// </summary>
+    /// <remarks>
+    /// The elements get the namespace <see cref="XmlObject.Namespace"/>, and not the argument. This is a known
+    /// shortcoming.
+    /// </remarks>
+    /// <param name="namespace">Is not used.</param>
+    /// <returns>The new element.</returns>
     public override XElement ToXElement(string @namespace)
     {
         return new XElement(XName.Get("Exception", Namespace),

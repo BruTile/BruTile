@@ -35,10 +35,14 @@ public static class WmsNamespaces
     /// <summary>
     /// Gives the address of the DTD of a WMS document on the website with the OGC schemas.
     /// </summary>
+    /// <remarks>
+    /// Only the address for 1.1.1 is right: 'http://schemas.opengis.net/wms/1.1.1/capabilities_1_1_1.dtd'. For other
+    /// versions the three numbers are in the reverse order, so 1.3.0 gives
+    /// 'http://schemas.opengis.net/wms/0.3.1/capabilities_0_3_1.dtd'. This is a known shortcoming.
+    /// </remarks>
     /// <param name="version">The WMS version.</param>
     /// <param name="schemaName">The name of the document, such as 'capabilities' or 'exception'.</param>
-    /// <returns>An address such as 'http://schemas.opengis.net/wms/1.1.1/capabilities_1_1_1.dtd'. It always ends with
-    /// '.dtd', also for 1.3.0.</returns>
+    /// <returns>The address. It always ends with '.dtd'.</returns>
     public static string WmsSchemaUrl(WmsVersionEnum version, string schemaName)
     {
         const string urlFormat = "http://schemas.opengis.net/wms/{0}.{1}.{2}/{3}_{0}_{1}_{2}.dtd";
@@ -95,6 +99,11 @@ public abstract class XmlObject : IXmlSerializable
     /// There is one value for the whole program. Reading a <see cref="WmsCapabilities"/> document changes it to the
     /// namespace of that document, which is an empty string for a version before 1.3.0. The default is
     /// <see cref="WmsNamespaceUri"/>.
+    /// <para>
+    /// This is a known shortcoming: it is not safe when threads read or write documents of different versions at the same
+    /// time. When you create XML, use <see cref="ToXElement"/> with the namespace that you need, or set this property
+    /// just before writing.
+    /// </para>
     /// </remarks>
     public static string Namespace { get; set; }
 
@@ -103,8 +112,13 @@ public abstract class XmlObject : IXmlSerializable
     /// </summary>
     /// <remarks>
     /// To read a capabilities document use <see cref="WmsCapabilities.CreateAsync(string, System.Net.ICredentials)"/> or
-    /// a constructor of <see cref="WmsCapabilities"/>, which do not use this method. It does not work in every class:
-    /// <see cref="Layer"/>, <see cref="Service"/> and <see cref="ServiceExceptionReport"/> always throw.
+    /// a constructor of <see cref="WmsCapabilities"/>, which do not use this method.
+    /// <para>
+    /// Do not use it. It does not work in every class, which is a known shortcoming: <see cref="Capability"/>,
+    /// <see cref="Layer"/>, <see cref="Service"/> and <see cref="ServiceExceptionReport"/> throw, <see cref="Request"/>,
+    /// <see cref="OperationType"/>, <see cref="Style"/> and <see cref="FeatureListURL"/> read nothing, and
+    /// <see cref="ExGeographicBoundingBox"/>, <see cref="MetadataURL"/> and <see cref="OnlineResource"/> miss a value.
+    /// </para>
     /// </remarks>
     /// <param name="reader">A reader that is at the element of this object.</param>
     public abstract void ReadXml(XmlReader reader);

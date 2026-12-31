@@ -61,7 +61,10 @@ public class OperationType : XmlObject
 
     #region Overrides of XmlObject
 
-    /// <inheritdoc />
+    /// <summary>
+    /// Reads nothing, which is a known shortcoming. The constructor with an <see cref="XElement"/> does work.
+    /// </summary>
+    /// <param name="reader">A reader that is at the element of this object.</param>
     public override void ReadXml(XmlReader reader)
     {
         reader.MoveToContent();

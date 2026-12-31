@@ -89,7 +89,15 @@ public class Http : XmlObject
         WriteXmlItem("Post", Namespace, writer, _postField);
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// Creates the XML element of this object.
+    /// </summary>
+    /// <remarks>
+    /// The element itself gets the namespace <see cref="XmlObject.Namespace"/>, and not the argument. This is a known
+    /// shortcoming.
+    /// </remarks>
+    /// <param name="namespace">The XML namespace of the child elements.</param>
+    /// <returns>The new element.</returns>
     public override XElement ToXElement(string @namespace)
     {
         if (_postField != null)

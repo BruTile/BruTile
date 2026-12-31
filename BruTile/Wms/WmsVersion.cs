@@ -38,9 +38,12 @@ public enum WmsVersionEnum
 public class WmsVersion
 {
     /// <summary>
-    /// The name of the element that BruTile uses as root when it creates a document. It is null when this object was
-    /// created from a text.
+    /// The name of the element that <see cref="WmsCapabilities.ToXElement"/> uses as root. Do not use it.
     /// </summary>
+    /// <remarks>
+    /// It is 'WMS_Capability' or 'WMT_MS_Capability', while the root elements of WMS documents are 'WMS_Capabilities' and
+    /// 'WMT_MS_Capabilities'. It is null when this object was created from a text. This is a known shortcoming.
+    /// </remarks>
     public readonly string WmsCapabilityNodeTag;
 
     /// <summary>
@@ -54,6 +57,7 @@ public class WmsVersion
     /// <remarks>
     /// For the text '1.1.1' this is <see cref="WmsVersionEnum.Version_1_1_0"/> and not
     /// <see cref="WmsVersionEnum.Version_1_1_1"/>. So this is also the value after reading a 1.1.1 capabilities document.
+    /// This is a known shortcoming. Use <see cref="VersionString"/> to recognize 1.1.1.
     /// </remarks>
     public readonly WmsVersionEnum Version;
 
@@ -141,8 +145,11 @@ public class WmsVersion
     }
 
     /// <summary>
-    /// Gives the address of the DTD of a document of this version. See <see cref="WmsNamespaces.WmsSchemaUrl"/>.
+    /// Gives the address of the DTD of a document of this version.
     /// </summary>
+    /// <remarks>
+    /// Only the address for 1.1.1 is right, which is a known shortcoming. See <see cref="WmsNamespaces.WmsSchemaUrl"/>.
+    /// </remarks>
     /// <param name="name">The name of the document, such as 'capabilities' or 'exception'.</param>
     /// <returns>The address.</returns>
     public string SchemaUri(string name)

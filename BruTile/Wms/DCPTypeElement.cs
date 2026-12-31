@@ -67,7 +67,14 @@ public class DCPTypeElement : XmlObject
         reader.ReadEndElement();
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// Writes the address.
+    /// </summary>
+    /// <remarks>
+    /// It is in an element with the name of the HTTP method, and not in an element 'OnlineResource'. This is a known
+    /// shortcoming.
+    /// </remarks>
+    /// <param name="writer">The writer to write to.</param>
     public override void WriteXml(XmlWriter writer)
     {
         WriteXmlItem(_name, Namespace, writer, OnlineResource);

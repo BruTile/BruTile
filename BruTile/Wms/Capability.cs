@@ -91,7 +91,8 @@ public class Capability : XmlObject
     /// The ways in which the service can report an error, such as 'XML', 'INIMAGE' and 'BLANK'.
     /// </summary>
     /// <remarks>
-    /// After reading a document the list has one text, in which all formats are joined, such as 'XMLINIMAGEBLANK'.
+    /// After reading a document the list has one text, in which all formats are joined, such as 'XMLINIMAGEBLANK'. This
+    /// is a known shortcoming. To know if a format is supported, search for its name in that text.
     /// </remarks>
     [System.Xml.Serialization.XmlArrayAttribute(Order = 1)]
     [System.Xml.Serialization.XmlArrayItemAttribute("Format", IsNullable = false)]
@@ -102,8 +103,8 @@ public class Capability : XmlObject
     }
 
     /// <summary>
-    /// The elements that are not a part of the WMS standard, by their name. The values are of the type
-    /// <see cref="XElement"/>.
+    /// All child elements of 'Capability' other than 'Request', 'Exception' and 'Layer', by their name. The values are of
+    /// the type <see cref="XElement"/>.
     /// </summary>
     /// <remarks>
     /// A WMS-C service has its tile sets in the element 'VendorSpecificCapabilities'.
@@ -119,7 +120,13 @@ public class Capability : XmlObject
     /// </summary>
     /// <remarks>
     /// When the document has more than one layer at the top, this is an extra layer with the title 'Root Layer', and the
-    /// layers of the document are its children. When the document has no layers, this is an empty layer. Never null.
+    /// layers of the document are its children. When the document has no layers, this is an empty layer.
+    /// <para>
+    /// The property is never null, but in these two cases most of the lists of this layer are null, such as
+    /// <see cref="Wms.Layer.Style"/>, and so is its <see cref="Wms.Layer.Name"/>. Check for that when you walk the tree.
+    /// Only <see cref="Wms.Layer.ChildLayers"/>, <see cref="Wms.Layer.CRS"/>, <see cref="Wms.Layer.SRS"/> and
+    /// <see cref="Wms.Layer.BoundingBox"/> are always there. This is a known shortcoming.
+    /// </para>
     /// </remarks>
     public Layer Layer
     {
@@ -129,7 +136,14 @@ public class Capability : XmlObject
 
     #region Overrides of XmlObject
 
-    /// <inheritdoc />
+    /// <summary>
+    /// Reads the element from XML.
+    /// </summary>
+    /// <remarks>
+    /// This does not work for a normal document, which is a known shortcoming.
+    /// </remarks>
+    /// <param name="reader">A reader that is at the element of this object.</param>
+    /// <exception cref="XmlException">The element has an 'Exception' with a 'Format', as each WMS has.</exception>
     public override void ReadXml(XmlReader reader)
     {
         if (CheckEmptyNode(reader, "Capability"))

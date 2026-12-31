@@ -139,7 +139,14 @@ public class ContactAddress : XmlObject
             writer.WriteElementString("Country", Namespace, Country);
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// Creates the XML element of this object.
+    /// </summary>
+    /// <remarks>
+    /// The element 'AddressType' gets the value of <see cref="Address"/>. This is a known shortcoming.
+    /// </remarks>
+    /// <param name="namespace">The XML namespace of the elements.</param>
+    /// <returns>The new element.</returns>
     public override XElement ToXElement(string @namespace)
     {
         var lst = new List<object>();

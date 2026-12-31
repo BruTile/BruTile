@@ -30,6 +30,10 @@ public class OnlineResource : XmlObject
     /// <summary>
     /// Creates the XML element of this object, with its attributes.
     /// </summary>
+    /// <remarks>
+    /// A link without an address, such as an empty <see cref="OnlineResource"/>, gives an exception. This is a known
+    /// shortcoming.
+    /// </remarks>
     /// <param name="ns">The XML namespace of the element.</param>
     /// <returns>The new element.</returns>
     /// <exception cref="System.ArgumentNullException"><see cref="Href"/> or <see cref="Type"/> is null.</exception>

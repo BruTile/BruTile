@@ -56,7 +56,13 @@ public class Keyword : XmlObject
         }
     }
 
-    /// <inheritdoc />
+    /// <summary>
+    /// Writes the keyword.
+    /// </summary>
+    /// <remarks>
+    /// <see cref="Vocabulary"/> is not written when it has a value. This is a known shortcoming.
+    /// </remarks>
+    /// <param name="writer">The writer to write to.</param>
     public override void WriteXml(XmlWriter writer)
     {
         if (string.IsNullOrEmpty(Vocabulary))

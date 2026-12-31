@@ -97,14 +97,14 @@ public class BoundingBox : XmlObject
     public double MaxY { get; set; }
 
     /// <summary>
-    /// The resolution of the data on the first axis, in units of the coordinate system per pixel, or null when the
-    /// document does not say it.
+    /// The resolution of the data on the first axis, in units of the coordinate system, or null when the document does
+    /// not say it.
     /// </summary>
     public double? ResX { get; set; }
 
     /// <summary>
-    /// The resolution of the data on the second axis, in units of the coordinate system per pixel, or null when the
-    /// document does not say it.
+    /// The resolution of the data on the second axis, in units of the coordinate system, or null when the document does
+    /// not say it.
     /// </summary>
     public double? ResY { get; set; }
 
