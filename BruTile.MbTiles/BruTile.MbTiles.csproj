@@ -7,8 +7,9 @@
 		     CS1591 (missing comment) is off because many public members have no comment yet. -->
 		<GenerateDocumentationFile>true</GenerateDocumentationFile>
 		<NoWarn>$(NoWarn);CS1591</NoWarn>
-		<Description>Extension for BruTile to enable access to MapBox's tile store files (MbTiles)</Description>
-		<PackageTags>tiling brutile mbtiles</PackageTags>
+		<Description>Extension for BruTile that reads map tiles from MBTiles files, a sqlite format for tiles, for maps that work without a connection.</Description>
+		<PackageTags>tiles tiling map maps gis brutile mbtiles sqlite offline</PackageTags>
+		<PackageReadmeFile>README.md</PackageReadmeFile>
 	</PropertyGroup>
 
 	<ItemGroup>
