@@ -7,12 +7,16 @@ The NuGet packages are BruTile, BruTile.MbTiles and BruTile.Osmdroid. They conta
 ## Documentation
 
 - [Getting started](https://brutile.github.io/BruTile/getting-started/): create a tile source, calculate which tiles are needed and fetch them. The code comes from a sample that compiles.
+- [Tile schemas](https://brutile.github.io/BruTile/tile-schemas/): how extent, resolution, zoom level, origin and row direction fit together, how to get from a map view to tiles, and what to do when north and south are swapped.
 - [User-Agent](https://brutile.github.io/BruTile/user-agent/): why BruTile does not fetch a tile without a User-Agent that is specific to the application, how to set it, and why an app in the browser does not need it.
 - [Predefined tile sources](https://brutile.github.io/BruTile/predefined-tile-sources/): the tile sources that `KnownTileSources.Create` makes in one line, and which of them need your own API key.
+- [Caches](https://brutile.github.io/BruTile/caches/): how to keep tiles on disk or in memory, which cache to use, and what the caches do about expiry, size and threads.
+- [MBTiles](https://brutile.github.io/BruTile/mbtiles/): how to read tiles from an MBTiles file, where its schema and row direction come from, and why `SQLitePCL.Batteries.Init()` no longer compiles.
 
 ## Source
 
 - [Getting started sample](https://github.com/BruTile/BruTile/blob/main/Samples/BruTile.GettingStarted/Program.cs): the complete program behind the getting started page.
+- [Concepts sample](https://github.com/BruTile/BruTile/tree/main/Samples/BruTile.Samples.Concepts): the complete program behind the pages on tile schemas, caches and MBTiles. It runs without a network.
 - [KnownTileSources.cs](https://github.com/BruTile/BruTile/blob/main/BruTile/Predefined/KnownTileSources.cs): how each predefined tile source is built, as an example for a tile source of your own.
 - [Release notes](https://github.com/BruTile/BruTile/releases): what changed per version, with the changes to be aware of on top.
 
