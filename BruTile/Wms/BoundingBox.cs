@@ -7,8 +7,20 @@ using System.Xml.Linq;
 
 namespace BruTile.Wms;
 
+/// <summary>
+/// The area of a layer in one coordinate system.
+/// </summary>
+/// <remarks>
+/// The values are in the units and the axis order of the document. In WMS 1.3.0 some coordinate systems have another
+/// axis order: for 'EPSG:4326' x is the latitude and y is the longitude. BruTile does not swap them.
+/// </remarks>
 public class BoundingBox : XmlObject
 {
+    /// <summary>
+    /// Reads the element 'BoundingBox' of a capabilities document.
+    /// </summary>
+    /// <exception cref="WmsParsingException">The coordinate system or one of the four limits is missing.</exception>
+    /// <exception cref="System.FormatException">A number can not be read.</exception>
     public BoundingBox(XElement node)
     {
         var att =
@@ -41,6 +53,7 @@ public class BoundingBox : XmlObject
         if (att != null) ResY = double.Parse(att.Value, NumberFormatInfo.InvariantInfo);
     }
 
+    /// <inheritdoc />
     public override XElement ToXElement(string ns)
     {
         var attributes = new List<object>
@@ -58,22 +71,46 @@ public class BoundingBox : XmlObject
         return new XElement(XName.Get("BoundingBox", ns), [.. attributes]);
     }
 
+    /// <summary>
+    /// The coordinate system, such as 'EPSG:3857'. For versions before 1.3.0 this is the value of the attribute 'SRS'.
+    /// </summary>
     public string CRS { get; set; }
 
+    /// <summary>
+    /// The lowest value on the first axis.
+    /// </summary>
     public double MinX { get; set; }
 
+    /// <summary>
+    /// The lowest value on the second axis.
+    /// </summary>
     public double MinY { get; set; }
 
+    /// <summary>
+    /// The highest value on the first axis.
+    /// </summary>
     public double MaxX { get; set; }
 
+    /// <summary>
+    /// The highest value on the second axis.
+    /// </summary>
     public double MaxY { get; set; }
 
+    /// <summary>
+    /// The resolution of the data on the first axis, in units of the coordinate system, or null when the document does
+    /// not say it.
+    /// </summary>
     public double? ResX { get; set; }
 
+    /// <summary>
+    /// The resolution of the data on the second axis, in units of the coordinate system, or null when the document does
+    /// not say it.
+    /// </summary>
     public double? ResY { get; set; }
 
     #region Overrides of XmlObject
 
+    /// <inheritdoc />
     public override void ReadXml(XmlReader reader)
     {
         reader.MoveToContent();
@@ -101,6 +138,7 @@ public class BoundingBox : XmlObject
         }
     }
 
+    /// <inheritdoc />
     public override void WriteXml(XmlWriter writer)
     {
         writer.WriteAttributeString("CRS", CRS);

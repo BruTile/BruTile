@@ -5,12 +5,23 @@ using System.Xml.Linq;
 
 namespace BruTile.Wms;
 
+/// <summary>
+/// An organization that gives identifiers to data, with an address where you can read more. See
+/// <see cref="Identifier"/>.
+/// </summary>
 public class AuthorityURL : XmlObject
 {
     private OnlineResource _onlineResourceField;
 
+    /// <summary>
+    /// Creates an empty object, to fill in yourself.
+    /// </summary>
     public AuthorityURL() { }
 
+    /// <summary>
+    /// Reads the element 'AuthorityURL' of a capabilities document.
+    /// </summary>
+    /// <exception cref="WmsParsingException">The document has no attribute 'name'.</exception>
     public AuthorityURL(XElement node, string @namespace)
     {
         var att = node.Attribute("name") ?? throw WmsParsingException.AttributeNotFound("name");
@@ -21,8 +32,14 @@ public class AuthorityURL : XmlObject
             OnlineResource = new OnlineResource(element);
     }
 
+    /// <summary>
+    /// The name of the organization. <see cref="Identifier.Authority"/> refers to it.
+    /// </summary>
     public string Name { get; set; }
 
+    /// <summary>
+    /// The address. It is never null: when there is none, its <see cref="Wms.OnlineResource.Href"/> is null.
+    /// </summary>
     public OnlineResource OnlineResource
     {
         get => _onlineResourceField ??= new OnlineResource();
@@ -31,6 +48,7 @@ public class AuthorityURL : XmlObject
 
     #region Overrides of XmlObject
 
+    /// <inheritdoc />
     public override void ReadXml(XmlReader reader)
     {
         reader.MoveToContent();
@@ -45,6 +63,7 @@ public class AuthorityURL : XmlObject
         }
     }
 
+    /// <inheritdoc />
     public override void WriteXml(XmlWriter writer)
     {
         writer.WriteAttributeString("name", Name);
@@ -53,6 +72,7 @@ public class AuthorityURL : XmlObject
         writer.WriteEndElement();
     }
 
+    /// <inheritdoc />
     public override XElement ToXElement(string @namespace)
     {
         return new XElement(XName.Get("AuthorityURL", @namespace),

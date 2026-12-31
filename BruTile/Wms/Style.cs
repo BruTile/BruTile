@@ -6,6 +6,9 @@ using System.Xml.Linq;
 
 namespace BruTile.Wms;
 
+/// <summary>
+/// A style in which you can request a layer.
+/// </summary>
 public class Style : XmlObject
 {
     private List<LegendURL> _legendURLField;
@@ -14,9 +17,16 @@ public class Style : XmlObject
 
     private StyleURL _styleURLField;
 
+    /// <summary>
+    /// Creates an empty object, to fill in yourself.
+    /// </summary>
     public Style()
     { }
 
+    /// <summary>
+    /// Reads the element 'Style' of a capabilities document.
+    /// </summary>
+    /// <exception cref="WmsParsingException">The document has no 'Name' or no 'Title'.</exception>
     public Style(XElement node, string @namespace)
     {
         var element = node.Element(XName.Get("Name", @namespace)) ?? throw WmsParsingException.ElementNotFound("Name");
@@ -43,24 +53,43 @@ public class Style : XmlObject
             StyleURL = new StyleURL(element, @namespace);
     }
 
+    /// <summary>
+    /// The name to use in requests.
+    /// </summary>
     public string Name { get; set; }
 
+    /// <summary>
+    /// The title to show to people.
+    /// </summary>
     public string Title { get; set; }
 
+    /// <summary>
+    /// A longer description to show to people, or null when the document has none.
+    /// </summary>
     public string Abstract { get; set; }
 
+    /// <summary>
+    /// Links to images with the legend. The list is empty when there are none.
+    /// </summary>
     public List<LegendURL> LegendURL
     {
         get => _legendURLField ??= [];
         set => _legendURLField = value;
     }
 
+    /// <summary>
+    /// A link to a style sheet. Never null: when there is none, its <see cref="Wms.StyleSheetURL.Format"/> is null.
+    /// </summary>
     public StyleSheetURL StyleSheetURL
     {
         get => _styleSheetURLField ??= new StyleSheetURL();
         set => _styleSheetURLField = value;
     }
 
+    /// <summary>
+    /// A link to more information about the style. Never null: when there is none, its <see cref="Wms.StyleURL.Format"/>
+    /// is null.
+    /// </summary>
     public StyleURL StyleURL
     {
         get => _styleURLField ??= new StyleURL();
@@ -69,6 +98,10 @@ public class Style : XmlObject
 
     #region Overrides of XmlObject
 
+    /// <summary>
+    /// Reads nothing, which is a known shortcoming. The constructor with an <see cref="XElement"/> does work.
+    /// </summary>
+    /// <param name="reader">A reader that is at the element of this object.</param>
     public override void ReadXml(XmlReader reader)
     {
         reader.MoveToContent();
@@ -122,6 +155,7 @@ public class Style : XmlObject
         }
     }
 
+    /// <inheritdoc />
     public override void WriteXml(XmlWriter writer)
     {
         writer.WriteElementString("Name", Namespace, Name);
@@ -151,6 +185,7 @@ public class Style : XmlObject
         }
     }
 
+    /// <inheritdoc />
     public override XElement ToXElement(string @namespace)
     {
         var elements = new List<object>([

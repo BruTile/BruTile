@@ -5,13 +5,23 @@ using System.Xml.Linq;
 
 namespace BruTile.Wms;
 
+/// <summary>
+/// A link to the data that a layer shows.
+/// </summary>
 public class DataURL : XmlObject
 {
     private OnlineResource _onlineResourceField;
 
+    /// <summary>
+    /// Creates an empty object, to fill in yourself.
+    /// </summary>
     public DataURL()
     { }
 
+    /// <summary>
+    /// Reads the element 'DataURL' of a capabilities document.
+    /// </summary>
+    /// <exception cref="WmsParsingException">The document has no 'Format' or no 'OnlineResource'.</exception>
     public DataURL(XElement node, string ns)
     {
         var element = node.Element(XName.Get("Format", ns)) ?? throw WmsParsingException.ElementNotFound("Format");
@@ -23,8 +33,14 @@ public class DataURL : XmlObject
         OnlineResource = new OnlineResource(element);
     }
 
+    /// <summary>
+    /// The MIME type of the data.
+    /// </summary>
     public string Format { get; set; }
 
+    /// <summary>
+    /// The address. It is never null: when there is none, its <see cref="Wms.OnlineResource.Href"/> is null.
+    /// </summary>
     public OnlineResource OnlineResource
     {
         get => _onlineResourceField ??= new OnlineResource();
@@ -33,6 +49,7 @@ public class DataURL : XmlObject
 
     #region Overrides of XmlObject
 
+    /// <inheritdoc />
     public override void ReadXml(XmlReader reader)
     {
         if (CheckEmptyNode(reader, "DataURL"))
@@ -63,6 +80,7 @@ public class DataURL : XmlObject
         }
     }
 
+    /// <inheritdoc />
     public override void WriteXml(XmlWriter writer)
     {
         writer.WriteElementString("Format", Namespace, Format);
@@ -71,6 +89,7 @@ public class DataURL : XmlObject
         writer.WriteEndElement();
     }
 
+    /// <inheritdoc />
     public override XElement ToXElement(string @namespace)
     {
         return new XElement(XName.Get("DataURL", @namespace),

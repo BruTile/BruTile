@@ -6,11 +6,25 @@ using System.Xml.Linq;
 
 namespace BruTile.Wms;
 
+/// <summary>
+/// The area of a layer in degrees of longitude and latitude.
+/// </summary>
+/// <remarks>
+/// A longitude is from -180 to 180 and a latitude is from -90 to 90.
+/// </remarks>
 public class ExGeographicBoundingBox : XmlObject
 {
+    /// <summary>
+    /// Creates an empty object, to fill in yourself.
+    /// </summary>
     public ExGeographicBoundingBox()
     { }
 
+    /// <summary>
+    /// Reads the element 'EX_GeographicBoundingBox' of a capabilities document.
+    /// </summary>
+    /// <exception cref="WmsParsingException">One of the four sides is missing.</exception>
+    /// <exception cref="System.FormatException">A number can not be read.</exception>
     public ExGeographicBoundingBox(XElement node, string @namespace)
     {
         var element = node.Element(XName.Get("westBoundLongitude", @namespace))
@@ -33,16 +47,36 @@ public class ExGeographicBoundingBox : XmlObject
         SouthBoundLatitude = double.Parse(element.Value, NumberFormatInfo.InvariantInfo);
     }
 
+    /// <summary>
+    /// The longitude of the west side, in degrees.
+    /// </summary>
     public double WestBoundLongitude { get; set; }
 
+    /// <summary>
+    /// The longitude of the east side, in degrees.
+    /// </summary>
     public double EastBoundLongitude { get; set; }
 
+    /// <summary>
+    /// The latitude of the south side, in degrees.
+    /// </summary>
     public double SouthBoundLatitude { get; set; }
 
+    /// <summary>
+    /// The latitude of the north side, in degrees.
+    /// </summary>
     public double NorthBoundLatitude { get; set; }
 
     #region Overrides of XmlObject
 
+    /// <summary>
+    /// Sets the properties from XML.
+    /// </summary>
+    /// <remarks>
+    /// This gives a wrong result: the longitude of the east side is put in <see cref="WestBoundLongitude"/>. The
+    /// constructor does not have this problem.
+    /// </remarks>
+    /// <param name="reader">A reader that is at the element of this object.</param>
     public override void ReadXml(XmlReader reader)
     {
         reader.MoveToContent();
@@ -88,6 +122,7 @@ public class ExGeographicBoundingBox : XmlObject
         }
     }
 
+    /// <inheritdoc />
     public override void WriteXml(XmlWriter writer)
     {
         writer.WriteElementString("westBoundLongitude", Namespace,
@@ -100,6 +135,7 @@ public class ExGeographicBoundingBox : XmlObject
                                   SouthBoundLatitude.ToString(NumberFormatInfo.InvariantInfo));
     }
 
+    /// <inheritdoc />
     public override XElement ToXElement(string @namespace)
     {
         return new XElement(XName.Get("EX_GeographicBoundingBox", @namespace),
