@@ -9,29 +9,50 @@ using System.Globalization;
 namespace BruTile;
 
 /// <summary>
-/// Enumeration of possible YAxis directions
+/// The direction in which the rows of tiles are numbered, compared to the Y axis of the map, which points upwards.
 /// </summary>
 /// <remarks>
-/// Direction is relative to the coordinate system in which the map is presented.
-/// <para/>
+/// When this is wrong you get the wrong tiles: north and south are swapped.
 /// </remarks>
 public enum YAxis
 {
     /// <summary>
-    /// The y-axis direction of the tiles match that of the map. This is used by TMS.
+    /// Row 0 is at the bottom and the row numbers increase upwards, like the Y axis of the map. TMS and MBTiles use this.
     /// </summary>
     TMS,
 
     /// <summary>
-    /// The y-axis direction is inverted compared to that of the map. This is used by OpenStreetMap
+    /// Row 0 is at the top and the row numbers increase downwards. OpenStreetMap, WMTS and most tile services with a
+    /// {z}/{x}/{y} URL use this.
     /// </summary>
     OSM
 }
 
+/// <summary>
+/// A tile schema that you can fill in yourself, with one origin for all zoom levels. For the schema that most web maps
+/// use take <see cref="BruTile.Predefined.GlobalSphericalMercator"/>.
+/// </summary>
+/// <remarks>
+/// Set at least <see cref="Extent"/>, <see cref="OriginX"/>, <see cref="OriginY"/> and <see cref="YAxis"/>, and add the
+/// zoom levels to <see cref="Resolutions"/>. Call <see cref="Validate"/> to check that nothing is forgotten.
+/// <para>
+/// The origin and the tile matrix of a <see cref="Resolution"/> (<see cref="Resolution.Left"/>,
+/// <see cref="Resolution.Top"/>, <see cref="Resolution.MatrixWidth"/> and <see cref="Resolution.MatrixHeight"/>) are not
+/// used by this class. It uses <see cref="OriginX"/>, <see cref="OriginY"/> and <see cref="Extent"/>.
+/// </para>
+/// </remarks>
 public class TileSchema : ITileSchema
 {
+    /// <summary>
+    /// How far <see cref="Extent"/> may reach into a next column or row before that column or row is counted, as a fraction
+    /// of the size of a tile. It prevents that a rounding error adds a column or row. The default is 0.0001.
+    /// </summary>
     public double ProportionIgnored;
 
+    /// <summary>
+    /// Creates a schema without zoom levels, with <see cref="YAxis"/> set to <see cref="BruTile.YAxis.TMS"/> and without an
+    /// origin and extent.
+    /// </summary>
     public TileSchema()
     {
         ProportionIgnored = 0.0001;
@@ -41,71 +62,97 @@ public class TileSchema : ITileSchema
         OriginX = double.NaN;
     }
 
+    /// <summary>
+    /// The X coordinate of the origin for all zoom levels, in map units. It is the left side of column 0. The default is
+    /// <see cref="double.NaN"/>, which means that it is not set.
+    /// </summary>
     public double OriginX { get; set; }
+    /// <summary>
+    /// The Y coordinate of the origin for all zoom levels, in map units. It is the bottom of row 0 when
+    /// <see cref="YAxis"/> is <see cref="BruTile.YAxis.TMS"/>, and the top of row 0 when it is
+    /// <see cref="BruTile.YAxis.OSM"/>. The default is <see cref="double.NaN"/>, which means that it is not set.
+    /// </summary>
     public double OriginY { get; set; }
+    /// <inheritdoc />
     public string Name { get; set; } = string.Empty;
+    /// <inheritdoc />
     public string Srs { get; set; } = string.Empty;
+    /// <summary>
+    /// A place to store the extent of the schema in WGS 84 coordinates. BruTile does not fill it in and does not use it.
+    /// </summary>
     public Extent Wgs84BoundingBox { get; set; }
+    /// <inheritdoc />
     public string Format { get; set; } = string.Empty;
+    /// <inheritdoc />
     public Extent Extent { get; set; }
+    /// <inheritdoc />
     public YAxis YAxis { get; set; }
 
+    /// <inheritdoc />
     public IDictionary<int, Resolution> Resolutions { get; }
 
+    /// <inheritdoc />
     public double GetOriginX(int level)
     {
         return OriginX;
     }
 
+    /// <inheritdoc />
     public double GetOriginY(int level)
     {
         return OriginY;
     }
 
+    /// <inheritdoc />
     public int GetTileWidth(int level)
     {
         return Resolutions[level].TileWidth;
     }
 
+    /// <inheritdoc />
     public int GetTileHeight(int level)
     {
         return Resolutions[level].TileHeight;
     }
 
+    /// <inheritdoc />
     public long GetMatrixWidth(int level)
     {
         return GetMatrixLastCol(level) - GetMatrixFirstCol(level) + 1;
     }
 
+    /// <inheritdoc />
     public long GetMatrixHeight(int level)
     {
         return GetMatrixLastRow(level) - GetMatrixFirstRow(level) + 1;
     }
 
+    /// <inheritdoc />
     public int GetMatrixFirstCol(int level)
     {
         return (int)Math.Floor(((GetFirstXRelativeToOrigin(Extent, OriginX) / Resolutions[level].UnitsPerPixel) / GetTileWidth(level)));
     }
 
+    /// <inheritdoc />
     public int GetMatrixFirstRow(int level)
     {
         return (int)Math.Floor((GetFirstYRelativeToOrigin(YAxis, Extent, OriginY) / Resolutions[level].UnitsPerPixel) / GetTileHeight(level));
     }
 
-    /// <summary>
-    /// Returns a List of TileInfos that cover the provided extent. 
-    /// </summary>
+    /// <inheritdoc />
     public IEnumerable<TileInfo> GetTileInfos(Extent extent, double unitsPerPixel)
     {
         var level = Utilities.GetNearestLevel(Resolutions, unitsPerPixel);
         return GetTileInfos(extent, level);
     }
 
+    /// <inheritdoc />
     public IEnumerable<TileInfo> GetTileInfos(Extent extent, int level)
     {
         return GetTileInfos(this, extent, level);
     }
 
+    /// <inheritdoc />
     public Extent GetExtentOfTilesInView(Extent extent, int level)
     {
         return GetExtentOfTilesInView(this, extent, level);
@@ -165,6 +212,14 @@ public class TileSchema : ITileSchema
         }
     }
 
+    /// <summary>
+    /// Does the same as <see cref="ITileSchema.GetExtentOfTilesInView"/>, for any schema. Use it to implement that method in
+    /// a schema of your own.
+    /// </summary>
+    /// <param name="schema">The tile schema.</param>
+    /// <param name="extent">The area to cover, in map units.</param>
+    /// <param name="level">The zoom level, a key of <see cref="ITileSchema.Resolutions"/> of <paramref name="schema"/>.</param>
+    /// <returns>The area of all whole tiles that are needed to cover <paramref name="extent"/>, in map units.</returns>
     public static Extent GetExtentOfTilesInView(ITileSchema schema, Extent extent, int level)
     {
         var range = TileTransform.WorldToTile(extent, level, schema);
@@ -172,8 +227,10 @@ public class TileSchema : ITileSchema
     }
 
     /// <summary>
-    /// Checks if the TileSchema members are properly initialized and throws an exception if not.
+    /// Checks that the schema is filled in: <see cref="Srs"/>, <see cref="Extent"/>, <see cref="OriginX"/>,
+    /// <see cref="OriginY"/>, <see cref="Resolutions"/> and <see cref="Format"/>. BruTile does not call this itself.
     /// </summary>
+    /// <exception cref="ValidationException">One of these is not set. The message tells which one.</exception>
     public void Validate()
     {
         if (string.IsNullOrEmpty(Srs))

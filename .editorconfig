@@ -262,6 +262,21 @@ dotnet_style_allow_multiple_blank_lines_experimental = false # Needed for IDE200
 dotnet_diagnostic.IDE0005.severity = error # Remove unnecessary using directives
 dotnet_diagnostic.IDE0055.severity = error # Formatting rule
 dotnet_diagnostic.IDE0046.severity = silent # Use conditional expression for return
-dotnet_diagnostic.CS1591.severity = silent # Missing XML comment for publicly visible type or member 'Type_or_Member'
 dotnet_diagnostic.CA2000.severity = error # Dispose objects before losing scope
 dotnet_diagnostic.IDE2000.severity = error # IDE2000: Avoid multiple blank lines
+
+# Missing XML comments (CS1591)
+
+# A public type or member of the BruTile project needs an XML comment. The files below have no comments yet. Remove a
+# file or folder from this list when its comments are written, and never add one. Generated code can stay.
+[BruTile/{TileTransform,Utilities,ValidationException}.cs]
+dotnet_diagnostic.CS1591.severity = none
+
+[BruTile/Predefined/WkstNederlandSchema.cs]
+dotnet_diagnostic.CS1591.severity = none
+
+[BruTile/Web/{BasicUrlBuilder,IUrlBuilder}.cs]
+dotnet_diagnostic.CS1591.severity = none
+
+[BruTile/{Cache,Extensions,FileSystem,Tms,Wms,Wmsc,Wmts}/**.cs]
+dotnet_diagnostic.CS1591.severity = none
