@@ -48,8 +48,8 @@ public class MemoryCache<T> : IMemoryCache<T>, INotifyPropertyChanged, IDisposab
     /// </summary>
     public int MinTiles { get; set; }
     /// <summary>
-    /// The number of tiles that the cache can have. When a tile is added above this number, tiles are removed until there are
-    /// <see cref="MinTiles"/> left. A new value has effect when the next tile is added.
+    /// The number of tiles that the cache can have. When a tile is added above this number, tiles are removed until
+    /// there are <see cref="MinTiles"/> left. A new value has effect when the next tile with a new index is added.
     /// </summary>
     public int MaxTiles { get; set; }
 
@@ -87,8 +87,9 @@ public class MemoryCache<T> : IMemoryCache<T>, INotifyPropertyChanged, IDisposab
     }
 
     /// <summary>
-    /// Adds a tile, or replaces the tile that has this index. A tile that is replaced is not disposed. When there are more than
-    /// <see cref="MaxTiles"/> tiles after this, the ones that were not used for the longest time are removed.
+    /// Adds a tile, or replaces the tile that has this index. A tile that is replaced is not disposed. When the index
+    /// is new and there are more than <see cref="MaxTiles"/> tiles after this, the ones that were not used for the
+    /// longest time are removed.
     /// </summary>
     /// <param name="index">The index of the tile.</param>
     /// <param name="item">The tile to store.</param>

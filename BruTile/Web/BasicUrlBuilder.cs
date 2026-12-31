@@ -12,15 +12,17 @@ namespace BruTile.Web;
 /// Creates the URL of a tile from a text with tags, for example 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'.
 /// </summary>
 /// <remarks>
-/// The tags are {z} for the zoom level, {x} for the column, {y} for the row, {quadkey} for the quadkey that Bing Maps uses,
-/// {s} for a server node and {k} for the API key. The row is used as it is: BruTile does not convert it, so the direction of
-/// the rows in the tile schema (<see cref="ITileSchema.YAxis"/>) has to be the one of the service.
+/// The tags are {z} for the zoom level, {x} for the column, {y} for the row, {quadkey} for the quadkey that Bing Maps
+/// uses, {s} for a server node and {k} for the API key. {0}, {1} and {2} are old names for {z}, {x} and {y}. The row is
+/// used as it is: BruTile does not convert it, so the direction of the rows in the tile schema
+/// (<see cref="ITileSchema.YAxis"/>) has to be the one of the service.
 /// </remarks>
 public class BasicUrlBuilder : IUrlBuilder
 {
     /// <summary>
-    /// Tag to be replaced by the quadkey that Bing Maps uses: a single number that represents the column, row and zoom level
-    /// together. A URL with this tag does not need the {x}, {y} and {z} tags.
+    /// Tag to be replaced by the quadkey that Bing Maps uses: a text of the digits 0 to 3, one for each zoom level,
+    /// that represents the column, row and zoom level together. It is empty at level 0. A URL with this tag does not
+    /// need the {x}, {y} and {z} tags.
     /// </summary>
     public const string QuadKeyTag = "{quadkey}";
     /// <summary>
