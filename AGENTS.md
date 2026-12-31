@@ -29,6 +29,8 @@
 
 - The main reader of the documentation is an AI assistant that uses BruTile for its user. Put an explanation in the XML comment of the API first, because that ships in the NuGet package, and then in the documentation site.
 - Write an XML comment once, on the interface or base member, and use `/// <inheritdoc />` on the members that implement it.
+- Each NuGet package has a `README.md` in its project folder, which nuget.org shows. A test keeps its code equal to `Samples/BruTile.GettingStarted/Program.cs`, so change the sample first.
+- `documentation/mkdocs/docs/llms.txt` is the index of the documentation site for AI assistants. Add a page there when you add one to the site.
 
 ## Working agreement
 

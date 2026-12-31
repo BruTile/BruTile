@@ -39,6 +39,9 @@
 	<ItemGroup>
 		<Content Include="..\license.txt" Link="license.txt" Pack="true" PackagePath="" />
 		<None Include="..\Images\brutile.png" Pack="true" PackagePath="\"/>
+		<!-- The readme that nuget.org shows for the package, and that an AI assistant reads from the package. Each
+		     packable project has its own README.md and sets PackageReadmeFile. -->
+		<None Include="README.md" Pack="true" PackagePath="\" Condition="'$(PackageReadmeFile)' != '' And Exists('README.md')" />
 	</ItemGroup>
 
 </Project>

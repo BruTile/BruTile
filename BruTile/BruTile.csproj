@@ -4,8 +4,9 @@
 		<TargetFrameworks>net8.0;net9.0</TargetFrameworks>
 		<GeneratePackageOnBuild>true</GeneratePackageOnBuild>
 		<PackageOutputPath></PackageOutputPath>
-		<Description>BruTile is a C# library for GIS tile services such as those of Bing maps and OpenStreetMap</Description>
-		<PackageTags>tiling gis osm geo</PackageTags>		
+		<Description>BruTile is a .NET library to access map tile services such as OpenStreetMap, WMTS, TMS and WMS-C. It calculates which tiles are needed for a map view and fetches them as raw image data, without a dependency on a UI framework.</Description>
+		<PackageTags>tiles tiling map maps gis geo osm openstreetmap wmts tms wms</PackageTags>
+		<PackageReadmeFile>README.md</PackageReadmeFile>
 		<!-- Ships the XML documentation comments in the NuGet package, so that editors and AI assistants show them.
 		     CS1591 (missing comment) is off because many public members have no comment yet. -->
 		<GenerateDocumentationFile>true</GenerateDocumentationFile>
