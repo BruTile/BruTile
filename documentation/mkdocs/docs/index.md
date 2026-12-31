@@ -24,17 +24,18 @@ Then read what you need:
 
 * [Tile schemas](tile-schemas.md): how a map is divided into tiles, and why north and south can be swapped
 * [Predefined tile sources](predefined-tile-sources.md): tile services that you can use with one line of code
+* [WMTS](wmts.md), [TMS](tms.md), [WMS and WMS-C](wms.md): use a service that follows one of these standards
 * [Caches](caches.md): keep tiles on disk or in memory
 * [MBTiles](mbtiles.md): read tiles from a file, without a network
 
 To see more tile services at work, download the source code and run BruTile.Demo in the Samples folder. It is a WPF app, so it needs Windows.
 
 ## Supported tile services
-* [WMTS](https://www.ogc.org/standards/wmts/)
-* [TMS](https://wiki.osgeo.org/wiki/Tile_Map_Service_Specification)
+* [WMTS](https://www.ogc.org/standards/wmts/), see [how to use it](wmts.md)
+* [TMS](https://wiki.osgeo.org/wiki/Tile_Map_Service_Specification), see [how to use it](tms.md)
 * [OSM](https://wiki.openstreetmap.org/wiki/Slippy_map_tilenames) (like TMS with inverted y-axis)
-* [WMS](https://www.ogc.org/standards/wms/) (tiled requests to a regular WMS)
-* [WMS-C](https://wiki.osgeo.org/wiki/WMS_Tile_Caching#WMS-C_as_WMS_Profile)
+* [WMS](https://www.ogc.org/standards/wms/) (tiled requests to a regular WMS), see [how to use it](wms.md)
+* [WMS-C](https://wiki.osgeo.org/wiki/WMS_Tile_Caching#WMS-C_as_WMS_Profile), see [how to use it](wms.md#use-a-wms-c)
 * [Bing](https://learn.microsoft.com/en-us/bingmaps/articles/bing-maps-tile-system) (tiles addressed by quadkey)
 * [ArcGIS Tile Server](https://developers.arcgis.com/rest/services-reference/enterprise/map-tile/) (a URL template like OSM, with the row before the column)
 

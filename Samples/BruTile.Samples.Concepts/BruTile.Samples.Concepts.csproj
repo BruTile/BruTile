@@ -14,6 +14,22 @@
 		<None Include="..\BruTile.GettingStarted\Resources\world.mbtiles" Link="Resources\world.mbtiles">
 			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
 		</None>
+		<None Update="Resources\tilemapresource.xml">
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		</None>
+	</ItemGroup>
+
+	<!-- The capabilities documents of the unit tests -->
+	<ItemGroup>
+		<None Include="..\..\Tests\BruTile.Tests\Resources\Wmts\wmts-capabilities-pdok.xml" Link="Resources\wmts-capabilities-pdok.xml">
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		</None>
+		<None Include="..\..\Tests\BruTile.Tests\Resources\Wms\wms_topplus_web_open.xml" Link="Resources\wms_topplus_web_open.xml">
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		</None>
+		<None Include="..\..\Tests\BruTile.Tests\Resources\Wmsc\WmscCapabilities_1_1_1.xml" Link="Resources\WmscCapabilities_1_1_1.xml">
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		</None>
 	</ItemGroup>
 
 </Project>

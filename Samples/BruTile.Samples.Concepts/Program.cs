@@ -8,7 +8,8 @@ using System.Threading.Tasks;
 namespace BruTile.Samples.Concepts;
 
 /// <summary>
-/// The code of the pages 'Tile schemas', 'Caches' and 'MBTiles' of the documentation. It runs without a network.
+/// The code of the pages 'Tile schemas', 'Caches', 'MBTiles', 'WMTS', 'TMS' and 'WMS and WMS-C' of the documentation.
+/// It runs without a network.
 /// </summary>
 /// <remarks>
 /// The pages include the sections between the '--8&lt;-- [start:name]' and '--8&lt;-- [end:name]' comments, so a change
@@ -30,5 +31,14 @@ internal class Program
         Console.WriteLine();
         Console.WriteLine("== MBTiles ==");
         await MbTilesSample.RunAsync();
+        Console.WriteLine();
+        Console.WriteLine("== WMTS ==");
+        await WmtsSample.RunAsync();
+        Console.WriteLine();
+        Console.WriteLine("== TMS ==");
+        await TmsSample.RunAsync();
+        Console.WriteLine();
+        Console.WriteLine("== WMS and WMS-C ==");
+        await WmsSample.RunAsync();
     }
 }
