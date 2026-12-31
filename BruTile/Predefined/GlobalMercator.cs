@@ -7,8 +7,14 @@ using System.Collections.Generic;
 namespace BruTile.Predefined;
 
 /// <summary>
-/// Tile schema for Global Mercator 
+/// The 'global-mercator' tile schema of the TMS specification, in the coordinate system OSGEO:41001. The rows are numbered
+/// upwards (<see cref="YAxis.TMS"/>) and the tiles are 256 by 256 pixels. For most web maps you need
+/// <see cref="GlobalSphericalMercator"/> instead.
 /// </summary>
+/// <remarks>
+/// At zoom level 0 one tile covers the whole world. Each next level has twice as many columns and rows. The coordinates
+/// are in meters.
+/// </remarks>
 /// <seealso href="http://wiki.osgeo.org/wiki/Tile_Map_Service_Specification#global-mercator"/>
 //FObermaier::
 //This class is necessary for MbTiles. I don't know where 'GlobalSphericalMercator' comes from,
@@ -21,43 +27,44 @@ public class GlobalMercator : TileSchema
     private const int TileSize = 256;
 
     /// <summary>
-    /// Creates an instance of this class
+    /// Creates an empty schema: no zoom levels, extent, origin and coordinate system are set. Use one of the other
+    /// constructors to get a schema that you can use right away.
     /// </summary>
     public GlobalMercator()
     { }
 
     /// <summary>
-    /// Creates an instance of this class
+    /// Creates the schema with the zoom levels 0 to 19.
     /// </summary>
-    /// <param name="format">The image format of the tiles</param>
+    /// <param name="format">The image format of the tiles, for example 'png'.</param>
     public GlobalMercator(string format)
         : this(format, 20)
     { }
 
     /// <summary>
-    /// Creates an instance of this class
+    /// Creates the schema with a number of zoom levels, starting at level 0.
     /// </summary>
-    /// <param name="format">The image format of the tiles</param>
-    /// <param name="numResolution">The number of resolutions to create</param>
+    /// <param name="format">The image format of the tiles, for example 'png'.</param>
+    /// <param name="numResolution">The number of zoom levels. This is one more than the highest level.</param>
     public GlobalMercator(string format, int numResolution)
         : this(format, ToResolutions(0, numResolution - 1))
     { }
 
     /// <summary>
-    /// Creates an instance of this class
+    /// Creates the schema with a range of zoom levels.
     /// </summary>
-    /// <param name="format">The image format of the tiles</param>
-    /// <param name="minZoomLevel">The minimum zoom level</param>
-    /// <param name="maxZoomLevel">The maximum zoom level</param>
+    /// <param name="format">The image format of the tiles, for example 'png'.</param>
+    /// <param name="minZoomLevel">The lowest zoom level.</param>
+    /// <param name="maxZoomLevel">The highest zoom level. It is part of the schema.</param>
     public GlobalMercator(string format, int minZoomLevel, int maxZoomLevel)
         : this(format, ToResolutions(minZoomLevel, maxZoomLevel))
     { }
 
     /// <summary>
-    /// Creates an instance of this class
+    /// Creates the schema with the zoom levels that you list. Use this when levels are missing in between.
     /// </summary>
-    /// <param name="format">The image format of the tiles</param>
-    /// <param name="declaredZoomLevels">The declared zoom levels</param>
+    /// <param name="format">The image format of the tiles, for example 'png'.</param>
+    /// <param name="declaredZoomLevels">The zoom levels.</param>
     public GlobalMercator(string format, IList<int> declaredZoomLevels)
         : this(format, ToResolutions(declaredZoomLevels))
     { }
