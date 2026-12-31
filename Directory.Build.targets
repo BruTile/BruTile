@@ -1,0 +1,13 @@
+<Project>
+
+	<!-- Package validation: compares each NuGet package with the last stable release and fails the build on a breaking
+	     change in the public API. When it fails, and when to change the baseline version: see "When package validation
+	     fails" in documentation/mkdocs/docs/releasing.md.
+	     This is in the .targets file because GeneratePackageOnBuild, which selects the projects that we publish, is
+	     set in the project file, and that is read after the Directory.Build.props. -->
+	<PropertyGroup Condition="'$(GeneratePackageOnBuild)' == 'true'">
+		<EnablePackageValidation>true</EnablePackageValidation>
+		<PackageValidationBaselineVersion>6.0.0</PackageValidationBaselineVersion>
+	</PropertyGroup>
+
+</Project>
