@@ -20,7 +20,8 @@ public class TileMapService
     /// </summary>
     public IEnumerable<TileMapItem> TileMaps { get; set; }
     /// <summary>
-    /// The version of the service. <see cref="CreateFromResource"/> does not fill it in, so it is null.
+    /// The version of the service. <see cref="CreateFromResource"/> does not fill it in, so it is null, also when the
+    /// document has a version. This is a known shortcoming.
     /// </summary>
     public string Version { get; set; }
 

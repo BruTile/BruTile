@@ -31,19 +31,24 @@ public class MbTilesTileSource : ILocalTileSource
     /// </summary>
     public MbTilesType Type { get; }
     /// <summary>
-    /// The 'version' value in the metadata of the file: the version of the tiles, not of the MBTiles format. It is null when the file does not have it.
+    /// The 'version' value in the metadata of the file: the version of the tiles, not of the MBTiles format. It is null
+    /// when the metadata does not have it, and empty when the file has no metadata table.
     /// </summary>
     public string Version { get; }
     /// <summary>
-    /// The 'description' value in the metadata of the file: a description of the tiles. It is null when the file does not have it.
+    /// The 'description' value in the metadata of the file: a description of the tiles. It is null when the metadata
+    /// does not have it, and empty when the file has no metadata table.
     /// </summary>
     public string Description { get; }
     /// <summary>
-    /// The 'json' value in the metadata of the file: extra information as JSON, which files with vector tiles use for their layers. It is null when the file does not have it.
+    /// The 'json' value in the metadata of the file: extra information as JSON, which files with vector tiles use for
+    /// their layers. It is null when the metadata does not have it, and empty when the file has no metadata table.
     /// </summary>
     public string Json { get; }
     /// <summary>
-    /// The 'compression' value in the metadata of the file: how the tiles are compressed. BruTile does not decompress tiles. It is null when the file does not have it.
+    /// The 'compression' value in the metadata of the file, which some writers add. It is not a part of the MBTiles
+    /// specification 1.3. BruTile does not decompress tiles. It is null when the metadata does not have it, and empty
+    /// when the file has no metadata table.
     /// </summary>
     public string Compression { get; }
 
@@ -67,6 +72,8 @@ public class MbTilesTileSource : ILocalTileSource
     /// looked up in the file. A request for a tile outside that range is then faster, because it does not go to the database, but
     /// opening a large file can take long. The default is false.</param>
     /// <exception cref="FileNotFoundException">The file does not exist.</exception>
+    /// <exception cref="SQLiteException">The file has no metadata table. This is only a problem when you do not pass
+    /// both a <paramref name="schema"/> and a <paramref name="type"/>.</exception>
     public MbTilesTileSource(SQLiteConnectionString connectionString, ITileSchema? schema = null, MbTilesType type = MbTilesType.None,
         bool determineZoomLevelsFromTilesTable = false, bool determineTileRangeFromTilesTable = false)
     {
@@ -285,12 +292,13 @@ public class MbTilesTileSource : ILocalTileSource
     /// <inheritdoc />
     public ITileSchema Schema { get; }
     /// <summary>
-    /// The 'name' value in the metadata of the file. It is null when the file does not have it.
+    /// The 'name' value in the metadata of the file. It is null when the metadata does not have it, and empty when the
+    /// file has no metadata table.
     /// </summary>
     public string Name { get; }
     /// <summary>
-    /// The attribution. The text is the 'attribution' value in the metadata of the file, and is null when the file does not have
-    /// it. You can set another one.
+    /// The attribution. The text is the 'attribution' value in the metadata of the file, which is null when the
+    /// metadata does not have it, and empty when the file has no metadata table. You can set another one.
     /// </summary>
     public Attribution Attribution { get; set; }
 

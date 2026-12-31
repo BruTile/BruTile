@@ -20,9 +20,13 @@ namespace BruTile.Wmsc;
 /// An ordinary WMS service does not have that element and can not be read with this class. To request tiles from it, use a
 /// <see cref="WmscUrlBuilder"/> with a tile schema of your own.
 /// <para>
-/// Each tile source has the zoom levels of its tile set in the order of the document, from 0. The rows are numbered upwards
-/// (<see cref="YAxis.TMS"/>). The name of a tile source is empty. The names of its layers are in
-/// <see cref="ITileSchema.Name"/> of its schema.
+/// Each tile source has the zoom levels of its tile set in the order of the document, from 0. The rows are numbered
+/// upwards (<see cref="YAxis.TMS"/>). The name of a tile source is empty, which is a known shortcoming. The names of
+/// its layers are in <see cref="ITileSchema.Name"/> of its schema.
+/// </para>
+/// <para>
+/// The tiles are requested from the address of the GetCapabilities request in the document. This is not the address of
+/// the GetMap request in the document, and not the address from which the document was downloaded.
 /// </para>
 /// </remarks>
 public static class WmscCapabilitiesParser

@@ -31,8 +31,8 @@ public enum MbTilesFormat
     Webp,
 
     /// <summary>
-    /// Vector tiles in the protobuf format. These are not images: BruTile returns the data as it is and does not draw
-    /// it.
+    /// Vector tiles in the protobuf format. These are not images: BruTile returns the data as it is, which is normally
+    /// compressed with gzip, and does not decompress or draw it.
     /// </summary>
     Pbf
 }

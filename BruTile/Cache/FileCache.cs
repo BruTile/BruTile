@@ -12,8 +12,9 @@ namespace BruTile.Cache;
 /// when the application stops. The path of a file is 'directory/level/column/row.format', for example 'tiles/7/3/5.png'.
 /// </summary>
 /// <remarks>
-/// There is no limit on the number of files, and tiles that are too old are not deleted. One instance can be used from
-/// several threads at the same time.
+/// There is no limit on the number of files, and tiles that are too old are not deleted. Such a tile is only
+/// overwritten when the same tile is added again. One instance can be used from several threads at the same time. Two
+/// instances that use the same folder are not protected against each other.
 /// </remarks>
 public class FileCache : IPersistentCache<byte[]>
 {
