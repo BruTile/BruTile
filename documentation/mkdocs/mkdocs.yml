@@ -6,8 +6,11 @@ theme:
 nav:
   - 'index.md'
   - 'getting-started.md'
+  - 'tile-schemas.md'
   - 'user-agent.md'
   - 'predefined-tile-sources.md'
+  - 'caches.md'
+  - 'mbtiles.md'
   - 'releasing.md'
 repo_url: https://github.com/BruTile/BruTile/
 edit_uri: blob/main/documentation/mkdocs/docs

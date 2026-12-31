@@ -6,6 +6,7 @@
       "BruTile\\BruTile.csproj",
       "Performance\\BruTile.Performance.Desktop\\BruTile.Performance.Desktop.csproj",
       "Samples\\BruTile.GettingStarted\\BruTile.GettingStarted.csproj",
+      "Samples\\BruTile.Samples.Concepts\\BruTile.Samples.Concepts.csproj",
       "Tests\\BruTile.MbTiles.Tests\\BruTile.MbTiles.Tests.csproj",
       "Tests\\BruTile.Tests\\BruTile.Tests.csproj"
     ]

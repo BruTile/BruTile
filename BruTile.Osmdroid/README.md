@@ -17,7 +17,8 @@ using BruTile;
 using BruTile.Osmdroid;
 using SQLite;
 
-var tileSource = new OsmdroidTilesTileSource(new SQLiteConnectionString("tiles.sqlite", false));
+var tileSource = new OsmdroidTilesTileSource(new SQLiteConnectionString("tiles.sqlite", false),
+    zoomLevels: [0, 1, 2, 3, 4]); // The zoom levels in the file
 var tile = await tileSource.GetTileAsync(new TileInfo { Index = new TileIndex(0, 0, 0) });
 ```
 
@@ -25,7 +26,7 @@ var tile = await tileSource.GetTileAsync(new TileInfo { Index = new TileIndex(0,
 
 ## Good to know
 
-- **Pass the zoom levels when you know them.** Without the `zoomLevels` argument the constructor works them out from the tiles in the file, which can take long for a large file.
+- **Always pass the zoom levels.** Without the `zoomLevels` argument the constructor reads the keys of all tiles in the file, which is slow for a large file. Because of a bug, `GetTileAsync` can then return `null` for tiles that are in the file.
 - **Do not call `SQLitePCL.Batteries.Init()`.** Since version 6.1.0 this package uses `sqlite-net-pcl`, which sets up sqlite by itself. The call is not needed and no longer compiles, unless you reference `SQLitePCLRaw.config.e_sqlite3` yourself.
 
 ## More

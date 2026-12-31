@@ -14,6 +14,7 @@ PM> install-package BruTile
 ```c#
 --8<-- "Samples/BruTile.GettingStarted/Program.cs:tile-infos"
 ```
+See [Tile schemas](tile-schemas.md) for how this works.
 
 ### 4) Fetch the tiles from the service
 
@@ -47,5 +48,6 @@ Output:
 ```console
 This is a byte array of an image file loaded from MBTiles with size: 27412
 ```
+See [MBTiles](mbtiles.md) for the options.
 
 The code on this page is taken from the sample [BruTile.GettingStarted](https://github.com/BruTile/BruTile/blob/main/Samples/BruTile.GettingStarted/Program.cs) when the documentation is built, so it is the code that compiles against the current version.

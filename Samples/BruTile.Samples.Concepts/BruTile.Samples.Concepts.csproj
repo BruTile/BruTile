@@ -1,0 +1,19 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<OutputType>Exe</OutputType>
+		<TargetFramework>net8.0</TargetFramework>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\..\BruTile.MbTiles\BruTile.MbTiles.csproj" />
+		<ProjectReference Include="..\..\BruTile\BruTile.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<None Include="..\BruTile.GettingStarted\Resources\world.mbtiles" Link="Resources\world.mbtiles">
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		</None>
+	</ItemGroup>
+
+</Project>
