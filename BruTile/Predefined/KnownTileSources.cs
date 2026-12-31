@@ -8,10 +8,18 @@ using BruTile.Web;
 namespace BruTile.Predefined;
 
 /// <summary>
-/// Known tile sources
+/// The tile services for which BruTile has a predefined tile source. Pass one of them to
+/// <see cref="KnownTileSources.Create"/>.
 /// </summary>
+/// <remarks>
+/// BruTile does not own these services and has no agreement with them. Read the terms of a service before you use it in
+/// your application.
+/// </remarks>
 public enum KnownTileSource
 {
+    /// <summary>
+    /// The standard map of OpenStreetMap. It needs no API key.
+    /// </summary>
     OpenStreetMap,
     /// <summary>
     /// The OpenCycleMap style of Thunderforest. It needs an API key of Thunderforest, passed as the
@@ -25,8 +33,20 @@ public enum KnownTileSource
     /// 'API Key Required' printed on them.
     /// </summary>
     OpenCycleMapTransport,
+    /// <summary>
+    /// The aerial and satellite images of Bing Maps. The terms of Bing Maps ask for an API key, see
+    /// <see cref="KnownTileSources.RequiresApiKey"/>.
+    /// </summary>
     BingAerial,
+    /// <summary>
+    /// The aerial and satellite images of Bing Maps with roads and labels. The terms of Bing Maps ask for an API key, see
+    /// <see cref="KnownTileSources.RequiresApiKey"/>.
+    /// </summary>
     BingHybrid,
+    /// <summary>
+    /// The road map of Bing Maps. The terms of Bing Maps ask for an API key, see
+    /// <see cref="KnownTileSources.RequiresApiKey"/>.
+    /// </summary>
     BingRoads,
     /// <summary>
     /// Does not work anymore. It points at a staging server of Bing Maps, which refuses all requests with HTTP
@@ -70,14 +90,42 @@ public enum KnownTileSource
     /// fails with HTTP status 401.
     /// </summary>
     StamenTerrain,
+    /// <summary>
+    /// The topographic map of Esri, with borders, cities, water, roads and shaded relief. It needs no API key.
+    /// </summary>
     EsriWorldTopo,
+    /// <summary>
+    /// The physical map of Esri, which shows the natural landscape. It has only low zoom levels. It needs no API key.
+    /// </summary>
     EsriWorldPhysical,
+    /// <summary>
+    /// The height of the land as shaded relief, from Esri. It needs no API key.
+    /// </summary>
     EsriWorldShadedRelief,
+    /// <summary>
+    /// Borders, cities, water and roads on a transparent background, from Esri. Draw it on top of another map. It needs no
+    /// API key.
+    /// </summary>
     EsriWorldReferenceOverlay,
+    /// <summary>
+    /// Roads, railways and airports, from Esri. It is meant to be drawn on top of another map. It needs no API key.
+    /// </summary>
     EsriWorldTransportation,
+    /// <summary>
+    /// Borders and place names, from Esri. It is meant to be drawn on top of another map. It needs no API key.
+    /// </summary>
     EsriWorldBoundariesAndPlaces,
+    /// <summary>
+    /// A dark gray map with few details, from Esri, to use as a background for your own data. It needs no API key.
+    /// </summary>
     EsriWorldDarkGrayBase,
+    /// <summary>
+    /// The TopPlusOpen world map in color, of the German mapping agency BKG. It needs no API key.
+    /// </summary>
     BKGTopPlusColor,
+    /// <summary>
+    /// The TopPlusOpen world map in shades of gray, of the German mapping agency BKG. It needs no API key.
+    /// </summary>
     BKGTopPlusGrey,
     /// <summary>
     /// The standard street map (style explore.day) of HERE, from its Raster Tile API v3. It needs an API key of HERE, passed as the <c>apiKey</c>
@@ -105,6 +153,9 @@ public enum KnownTileSource
     HereTerrain
 }
 
+/// <summary>
+/// Creates tile sources for a number of well known tile services, so that you do not have to look up a URL.
+/// </summary>
 public static class KnownTileSources
 {
     private static readonly Attribution OpenStreetMapAttribution = new(
@@ -119,18 +170,28 @@ public static class KnownTileSources
         "© Stadia Maps © Stamen Design © OpenMapTiles © OpenStreetMap contributors", "https://stadiamaps.com");
 
     /// <summary>
-    /// Static factory method for known tile services
+    /// Creates a tile source for a known tile service.
     /// </summary>
-    /// <param name="source">The source</param>
+    /// <remarks>
+    /// The Esri sources and the obsolete staging sources of Bing Maps have no attribution text. Look up in the terms
+    /// of the service which text you have to show.
+    /// </remarks>
+    /// <param name="source">The tile service.</param>
     /// <param name="apiKey">The API key of the tile service, for the sources that use one: OpenCycleMap,
     /// OpenCycleMapTransport, the Stamen sources, the Bing sources and the Here sources. BruTile has no API keys
     /// of its own. You get a key from the tile service, under its terms. The other sources ignore this argument.
     /// See <see cref="RequiresApiKey"/> for the sources that do not work without a key.</param>
-    /// <param name="persistentCache">A place to permanently store tiles (file of database)</param>
+    /// <param name="persistentCache">Stores the tiles, so that each tile is requested only once, for example a
+    /// <see cref="FileCache"/>. Null means that tiles are not stored.</param>
     /// <param name="configureHttpRequestMessage">Some http tile sources require specific headers, like a 'User-Agent' or 'Referer'. These can be added through this configuration method.</param>
-    /// <param name="minZoomLevel">The minimum zoom level</param>
-    /// <param name="maxZoomLevel">The maximum zoom level</param>
-    /// <returns>The tile source</returns>
+    /// <param name="minZoomLevel">The lowest zoom level that you want. Levels that BruTile does not have for the service
+    /// are left out, so the lowest level can be higher.</param>
+    /// <param name="maxZoomLevel">The highest zoom level that you want. Levels that BruTile does not have for the
+    /// service are left out, so the highest level can be lower.</param>
+    /// <returns>The tile source. Its name is the name of <paramref name="source"/>. The zoom levels that it has are in
+    /// <see cref="ITileSchema.Resolutions"/> of its schema.</returns>
+    /// <exception cref="NotSupportedException"><paramref name="source"/> is not a value of
+    /// <see cref="KnownTileSource"/>.</exception>
     public static HttpTileSource Create(KnownTileSource source = KnownTileSource.OpenStreetMap, string? apiKey = null,
         IPersistentCache<byte[]>? persistentCache = null, Action<HttpRequestMessage>? configureHttpRequestMessage = null,
         int minZoomLevel = 0, int maxZoomLevel = 20)
